@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { canMove, descendantIds, flatten, pathLabel, rollUp } from '../src/tree.js';
+import { fmtMoney, parseAmount } from '../src/money.js';
+import { addMonths, daysBetween } from '../src/dates.js';
+import { splitLater, upcomingNotes } from '../src/upcoming.js';
+import { nextDue, parseRemindDays, reminderDates, renewedDue, urgency } from '../src/notes.js';
+
+const cats = [
+  { id: 1, parent_id: null, name: 'Car', sort: 0 },
+  { id: 2, parent_id: 1, name: 'Golf 6', sort: 0 },
+  { id: 3, parent_id: 2, name: 'Fuel', sort: 0 },
+  { id: 4, parent_id: 1, name: 'Octavia', sort: 1 },
+  { id: 5, parent_id: null, name: 'Tools', sort: 1 },
+];
+
+test('tree helpers', () => {
+  assert.deepEqual(descendantIds(cats, 1).sort(), [2, 3, 4]);
+  assert.equal(pathLabel(cats, 3), 'Car › Golf 6 › Fuel');
+  assert.equal(canMove(cats, 1, 3), false);
+  assert.equal(canMove(cats, 3, 4), true);
+  assert.equal(canMove(cats, 2, null), true);
+  assert.deepEqual(flatten(cats).map((f) => [f.label, f.depth]), [
+    ['Car', 0], ['Car › Golf 6', 1], ['Car › Golf 6 › Fuel', 2], ['Car › Octavia', 1], ['Tools', 0],
+  ]);
+});
+
+test('rollUp adds descendants', () => {
+  const t = rollUp(cats, { 1: 500, 3: 2000, 4: 100, 5: 7 });
+  assert.equal(t.get(1), 2600);
+  assert.equal(t.get(2), 2000);
+  assert.equal(t.get(5), 7);
+});
+
+test('money', () => {
+  assert.equal(fmtMoney(123456), '€1,234.56');
+  assert.equal(fmtMoney(-50), '-€0.50');
+  assert.equal(fmtMoney(4500, 'BGN'), '45.00 лв');
+  for (const [t, c] of [['12', 1200], ['12.5', 1250], ['12,50', 1250], ['1,234', 123400], ['1 234,56', 123456], ['1,234.56', 123456], ['€9.99', 999], ['0', null], ['abc', null], ['1.234.567', 123456700]]) {
+    assert.equal(parseAmount(t), c, t);
+  }
+});
+
+test('dates', () => {
+  assert.equal(addMonths('2026-01-31', 1), '2026-02-28');
+  assert.equal(addMonths('2026-11-15', 12), '2027-11-15');
+  assert.equal(daysBetween('2026-11-23', '2026-12-05'), 12);
+});
+
+test('dated notes', () => {
+  const ins = { type: 'dated', due_date: '2026-12-01', repeat_months: 12, remind_days: '14, 2', done: 0 };
+  assert.equal(nextDue(ins), '2026-12-01');
+  assert.equal(urgency(ins, '2026-11-23'), 'soon');
+  assert.equal(urgency(ins, '2026-12-02'), 'overdue'); // stays overdue until renewed
+  assert.deepEqual(parseRemindDays('2,14,x,14'), [14, 2]);
+  assert.deepEqual(reminderDates(ins, '2026-11-23').map((r) => r.date), ['2026-11-29']);
+  assert.deepEqual(reminderDates(ins, '2026-11-10').map((r) => r.date), ['2026-11-17', '2026-11-29']);
+  assert.equal(renewedDue(ins, '2026-12-03'), '2027-12-01');
+  assert.equal(renewedDue(ins, '2029-01-05'), '2029-12-01');
+  assert.equal(renewedDue({ ...ins, repeat_months: 0 }), null);
+  const monthEnd = { due_date: '2027-01-31', repeat_months: 1 };
+  assert.equal(renewedDue(monthEnd, '2027-02-01'), '2027-02-28');
+  assert.equal(renewedDue(monthEnd, '2027-03-01'), '2027-03-31');
+  assert.equal(renewedDue({ due_date: '2028-02-29', repeat_months: 12 }, '2028-03-01'), '2029-02-28');
+  assert.equal(renewedDue({ due_date: '2028-02-29', repeat_months: 12 }, '2029-03-01'), '2030-02-28');
+});
+
+test('upcoming has no horizon; far dates go to Later', () => {
+  const notes = [
+    { id: 1, type: 'dated', due_date: '2026-12-10', title: 'a' },
+    { id: 2, type: 'dated', due_date: '2028-11-01', title: 'b' },
+    { id: 3, type: 'dated', due_date: '2026-12-01', title: 'c', done: 1 },
+  ];
+  const all = upcomingNotes(notes);
+  assert.deepEqual(all.map((n) => n.id), [1, 2]);
+  const [soon, later] = splitLater(all, '2026-11-24');
+  assert.deepEqual([soon.map((n) => n.id), later.map((n) => n.id)], [[1], [2]]);
+});
