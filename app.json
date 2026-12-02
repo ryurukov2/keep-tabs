@@ -30,7 +30,16 @@
       ],
       "expo-sqlite",
       "expo-sharing",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Keep Tabs attaches photos you pick to your notes.",
+          "cameraPermission": "Keep Tabs takes photos to attach to your notes.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-font"
     ],
     "backgroundColor": "#0b1220",
     "extra": {
