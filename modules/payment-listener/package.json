@@ -1,0 +1,7 @@
+{
+  "name": "payment-listener",
+  "version": "1.0.0",
+  "description": "Android notification listener that forwards bank notifications to Keep Tabs",
+  "main": "index.js",
+  "private": true
+}
