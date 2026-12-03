@@ -26,7 +26,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). Rules can be changed or forgotten.
 - **Photos on notes**: take or pick photos (insurance policy, receipt, a part's label); they're copied into the app so they survive gallery clean-ups.
 - **Search** across categories, notes (title, text, links) and expenses (shop, note).
-- **Export**: expenses as CSV, or a full JSON backup, through the share sheet.
+- **Export and restore**: expenses as CSV, or a full JSON backup, through the share sheet. **Restore from backup** checks the file and replaces everything with it (photos from another phone show as missing).
 - **Private**: everything stays on the phone. No account, no server, no analytics.
 
 ## Payment capture setup
@@ -55,7 +55,8 @@ src/money.js, dates.js     formatting and parsing
 src/capture/               payment parsing, merchant memory, capture flow
 src/reminders.js           notifications (date reminders, "which category?")
 src/actions.js             notification button handling
-src/export.js              CSV and JSON backup
+src/export.js              CSV and JSON backup, picking a backup to restore
+src/backup.js              checking a backup before it replaces everything
 src/photos.js              note photos (picker, app-private copies, cleanup)
 src/components/            editors (expense, note, category), pickers, list rows
 src/screens/               Home (hub), space pages, Upcoming, Inbox, Search, Settings, Rules

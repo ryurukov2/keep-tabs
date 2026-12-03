@@ -2,6 +2,7 @@ import { getDb } from './db';
 import { monthEnd, monthStart, todayKey, yearStart } from './dates.js';
 import { descendantIds, rollUp } from './tree.js';
 import { merchantKey } from './capture/merchants.js';
+import { BACKUP_COLUMNS } from './backup.js';
 
 /*
  * All database reads and writes. Screens call these and re-load after changes.
@@ -410,10 +411,35 @@ export async function deleteMerchantRule(key) {
 
 export async function allForExport() {
   const db = await getDb();
-  const [categories, expenses, notes] = await Promise.all([
+  const [categories, expenses, notes, inbox, merchant_rules] = await Promise.all([
     listCategories(),
     db.getAllAsync('SELECT * FROM expenses ORDER BY date'),
     db.getAllAsync('SELECT * FROM notes ORDER BY id'),
+    db.getAllAsync('SELECT * FROM inbox ORDER BY id'),
+    listMerchantRules(),
   ]);
-  return { categories, expenses, notes };
+  return { categories, expenses, notes, inbox, merchant_rules };
+}
+
+/**
+ * Replaces every table with a checked backup (see parseBackup) in one transaction. Ids are
+ * kept so categories, notes and expenses still point at each other.
+ */
+export async function restoreAll(data) {
+  const db = await getDb();
+  const tables = Object.keys(BACKUP_COLUMNS);
+  await db.withTransactionAsync(async () => {
+    // parents may come after their children in the file; checked again at commit
+    await db.execAsync('PRAGMA defer_foreign_keys = ON');
+    for (const table of [...tables].reverse()) await db.runAsync(`DELETE FROM ${table}`);
+    for (const table of tables) {
+      for (const row of data[table]) {
+        const cols = Object.keys(row);
+        await db.runAsync(
+          `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+          ...cols.map((c) => (row[c] !== null && typeof row[c] === 'object' ? JSON.stringify(row[c]) : row[c])),
+        );
+      }
+    }
+  });
 }

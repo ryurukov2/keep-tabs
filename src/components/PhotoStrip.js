@@ -6,6 +6,8 @@ import { COLORS, Icon, styles, tap } from '../ui';
 /** Photos on a note: thumbnails, add from camera or gallery, tap to view, long-press to remove. */
 export function PhotoStrip({ photos, onChange }) {
   const [viewing, setViewing] = useState(null);
+  // photos restored from another phone's backup point at files that aren't here
+  const [missing, setMissing] = useState(() => new Set());
 
   const add = async (source) => {
     tap();
@@ -28,8 +30,15 @@ export function PhotoStrip({ photos, onChange }) {
       <Text style={styles.label}>Photos</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {photos.map((uri) => (
-          <Pressable key={uri} onPress={() => setViewing(uri)} onLongPress={() => remove(uri)}>
-            <Image source={{ uri }} style={thumb} />
+          <Pressable key={uri} onPress={() => !missing.has(uri) && setViewing(uri)} onLongPress={() => remove(uri)}>
+            {missing.has(uri) ? (
+              <View style={[thumb, { alignItems: 'center', justifyContent: 'center' }]}>
+                <Icon name="image-outline" size={22} color={COLORS.muted} />
+                <Text style={[styles.muted, { fontSize: 11 }]}>Missing</Text>
+              </View>
+            ) : (
+              <Image source={{ uri }} style={thumb} onError={() => setMissing((s) => new Set(s).add(uri))} />
+            )}
           </Pressable>
         ))}
         <Pressable onPress={() => add('camera')} style={[thumb, addBox]}>

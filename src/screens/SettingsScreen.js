@@ -4,7 +4,9 @@ import { hasAccess, listenerAvailable, openAccessSettings } from '../../modules/
 import { fmtMoney } from '../money.js';
 import { pathLabel } from '../tree.js';
 import { handleNotification } from '../capture/capture';
-import { exportBackup, exportCsv } from '../export';
+import { backupSummary } from '../backup.js';
+import { restoreAll } from '../repo';
+import { exportBackup, exportCsv, pickBackup } from '../export';
 import { useData } from '../state';
 import { useNav } from '../nav';
 import { Btn, Card, COLORS, Field, Pills, Row, Section, styles } from '../ui';
@@ -40,6 +42,33 @@ export function SettingsScreen() {
   };
 
   const run = (fn) => () => fn().catch((e) => Alert.alert('Export failed', String(e?.message ?? e)));
+
+  const restore = async () => {
+    let backup;
+    try {
+      backup = await pickBackup();
+    } catch (e) {
+      return Alert.alert('Could not read the file', String(e?.message ?? e));
+    }
+    if (!backup) return;
+    if (!backup.ok) return Alert.alert('Can’t restore this file', backup.error);
+    Alert.alert('Replace all data?', `Everything on this phone is replaced by the backup (${backupSummary(backup.data)}). This can’t be undone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Replace',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await restoreAll(backup.data);
+            changed({ notes: true });
+            Alert.alert('Restored', 'Photos from another phone may be missing; their notes are kept.');
+          } catch (e) {
+            Alert.alert('Restore failed', `Nothing was changed. ${String(e?.message ?? e)}`);
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -100,6 +129,7 @@ export function SettingsScreen() {
       <View style={{ gap: 10 }}>
         <Btn label="Export expenses (CSV)" onPress={run(exportCsv)} />
         <Btn label="Back up everything (JSON)" onPress={run(exportBackup)} />
+        <Btn label="Restore from backup" icon="cloud-download-outline" onPress={restore} />
       </View>
       <Text style={[styles.muted, { marginTop: 8 }]}>Everything is stored only on this phone. Keep a backup somewhere safe.</Text>
     </ScrollView>
