@@ -1,0 +1,81 @@
+# Keep Tabs
+
+An Android app that keeps tabs on everything I own: what each thing costs me, and all the information about it in one place. Expenses and notes live in the same categories, so *Car › Golf 6* holds its fuel and service costs **and** its insurance expiry date, oil change reminders, upgrade ideas and tyre size.
+
+Built with **React Native + Expo** in plain JavaScript, with a local **SQLite** database.
+
+## Why
+
+- Expense apps force a fixed structure and need every payment typed in by hand, so I stop using them.
+- Note apps mix everything together; the note about the car's insurance gets lost between shopping lists and I never think to look.
+
+Keep Tabs puts both into one tree of categories that's as deep or as flat as I want, and is built to need as little typing as possible.
+
+## Features
+
+- **Nested categories, any depth**: *Car › Golf 6 › Fuel*, or just *Tools* with nothing inside. Add, rename, recolour, move (with everything inside) and delete. Nothing forces a sub-category: expenses and notes can go at any level.
+- **Roll-up totals**: each category shows its own expenses plus everything below it, for this month, this year or all time, with a 6-month bar chart.
+- **Quick expense entry**: amount, category (searchable by full path, e.g. "golf fuel"), date, shop and note. The **+** button preselects the category you're looking at.
+- **Notes in every category**, four kinds:
+  - **Dates**: insurance expiry, inspection, vignette, oil change. Countdown, colour-coded when it's close or overdue, and notifications before the date (e.g. 14 and 2 days before, at 9:00). Repeating dates (yearly, every 6 months...) stay overdue until you tap **Renewed**, which moves them to the next date.
+  - **To-dos** with a checkbox.
+  - **Wishlist**: upgrades and items to buy, with a link, price and priority. **Bought** turns it into an expense.
+  - **Plain notes**: tyre sizes, part numbers, VIN, contacts.
+- **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
+- **Payment capture (Revolut)**: a bank notification like "€12.40 at Shell" is parsed into amount, currency and shop, lands in an **Inbox**, and a notification asks *which category?* with quick-pick buttons that work without opening the app.
+- **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). Rules can be changed or forgotten.
+- **Photos on notes**: take or pick photos (insurance policy, receipt, a part's label); they're copied into the app so they survive gallery clean-ups.
+- **Search** across categories, notes (title, text, links) and expenses (shop, note).
+- **Export**: expenses as CSV, or a full JSON backup, through the share sheet.
+- **Private**: everything stays on the phone. No account, no server, no analytics.
+
+## Payment capture setup
+
+Capture uses Android's notification listener (`modules/payment-listener`, a small local Expo module; everything after it is JavaScript). After installing, open **Settings › Turn on notification access** and switch Keep Tabs on. Only Revolut's notifications are read. On Android 13+ sideloaded apps may need **App info › ⋮ › Allow restricted settings** first. Without a real payment, **Settings › Test notification** runs the same flow on pasted text.
+
+## How it works
+
+- **Data**: one SQLite database (`src/db.js`) with `categories` (a tree via `parent_id`), `expenses`, `notes`, `inbox` and `merchant_rules`. Money is stored as integer cents, days as `YYYY-MM-DD` strings. Schema changes are versioned migrations.
+- **Totals**: one `GROUP BY category` query per range, then rolled up the tree in JS (`rollUp` in `src/tree.js`).
+- **Parsing payments** (`src/capture/parse.js`): finds an amount with a currency symbol or code on either side, handles `12,40` / `1,234.56` / `1 234,56`, takes the shop from "at …" / "to …" or the notification title, and skips money coming in, refunds, top-ups and transfers between own accounts.
+- **Merchant keys** (`src/capture/merchants.js`): "LIDL 1234 SOFIA BG" and "Lidl Sofia" both become `lidl sofia`, so rules survive small variations.
+- **Reminders** (`src/reminders.js`): planned as single scheduled notifications and re-planned after every note change, so nothing runs in the background.
+
+## Project structure
+
+```
+App.js                     app shell: tabs, back button, navigation, editor sheets
+index.js                   entry point; registers the notification button task
+src/db.js                  SQLite schema, migrations, starter categories
+src/repo.js                all queries (categories, expenses, notes, inbox, rules, search)
+src/state.js               shared data context and settings
+src/tree.js                category tree helpers (paths, roll-up totals, moves)
+src/notes.js               note kinds, due dates, renewals, reminder dates
+src/money.js, dates.js     formatting and parsing
+src/capture/               payment parsing, merchant memory, capture flow
+src/reminders.js           notifications (date reminders, "which category?")
+src/actions.js             notification button handling
+src/export.js              CSV and JSON backup
+src/photos.js              note photos (picker, app-private copies, cleanup)
+src/components/            editors (expense, note, category), pickers, list rows
+src/screens/               Home (hub), space pages, Upcoming, Inbox, Search, Settings, Rules
+modules/payment-listener/  Android notification listener -> headless JS task (index.js)
+test/                      unit tests for the pure logic (node --test)
+```
+
+## Development
+
+```bash
+npm install
+npm test                 # unit tests (tree, money, dates, notes, parser, merchant rules)
+npx expo start           # dev server (needs a development build: SQLite and notifications are native)
+```
+
+## Building an APK
+
+```bash
+npx eas-cli build --platform android --profile preview          # Expo cloud
+npx eas-cli build --platform android --profile preview --local  # on this PC
+```
+
+Builds are signed with a local keystore (`credentialsSource: local` in `eas.json`); `credentials.json` points to it and is not committed.
