@@ -3,6 +3,7 @@ import { monthEnd, monthStart, todayKey, yearStart } from './dates.js';
 import { descendantIds, rollUp } from './tree.js';
 import { merchantKey } from './capture/merchants.js';
 import { BACKUP_COLUMNS } from './backup.js';
+import { dueOccurrences, occurrence } from './recurring.js';
 
 /*
  * All database reads and writes. Screens call these and re-load after changes.
@@ -219,6 +220,56 @@ export async function categoryUsage(limit = 8) {
   );
 }
 
+// ---------- recurring expenses ----------
+
+/** A rule whose first occurrence (on `startDate`) was just added as a normal expense. */
+export async function addRecurring({ categoryId, amountCents, currency = 'EUR', merchant = '', note = '', everyMonths, startDate }) {
+  const db = await getDb();
+  const rule = { start_date: startDate, every_months: everyMonths };
+  await db.runAsync(
+    `INSERT INTO recurring (category_id, amount_cents, currency, merchant, note, every_months, start_date, count, next_date, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    categoryId ?? null,
+    amountCents,
+    currency,
+    merchant.trim(),
+    note.trim(),
+    everyMonths,
+    startDate,
+    occurrence(rule, 1),
+    now(),
+  );
+}
+
+export async function listRecurring() {
+  const db = await getDb();
+  return db.getAllAsync('SELECT * FROM recurring ORDER BY next_date, id');
+}
+
+/** Stops a rule; the expenses it already added stay. */
+export async function deleteRecurring(id) {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM recurring WHERE id = ?', id);
+}
+
+/** Adds every due occurrence as a normal expense and moves the rules on. Returns how many. */
+export async function applyRecurring(today = todayKey()) {
+  const db = await getDb();
+  const rules = await db.getAllAsync('SELECT * FROM recurring WHERE next_date <= ?', today);
+  let added = 0;
+  for (const rule of rules) {
+    const due = dueOccurrences(rule, today);
+    await db.withTransactionAsync(async () => {
+      for (const date of due.dates) {
+        await addExpense({ categoryId: rule.category_id, amountCents: rule.amount_cents, currency: rule.currency, date, merchant: rule.merchant, note: rule.note, source: 'recurring' });
+      }
+      await db.runAsync('UPDATE recurring SET count = ?, next_date = ? WHERE id = ?', due.count, due.next_date, rule.id);
+    });
+    added += due.dates.length;
+  }
+  return added;
+}
+
 // ---------- notes ----------
 
 /** All notes, or a category's notes (with `deep`, also those of everything inside it). */
@@ -411,14 +462,15 @@ export async function deleteMerchantRule(key) {
 
 export async function allForExport() {
   const db = await getDb();
-  const [categories, expenses, notes, inbox, merchant_rules] = await Promise.all([
+  const [categories, expenses, notes, inbox, merchant_rules, recurring] = await Promise.all([
     listCategories(),
     db.getAllAsync('SELECT * FROM expenses ORDER BY date'),
     db.getAllAsync('SELECT * FROM notes ORDER BY id'),
     db.getAllAsync('SELECT * FROM inbox ORDER BY id'),
     listMerchantRules(),
+    listRecurring(),
   ]);
-  return { categories, expenses, notes, inbox, merchant_rules };
+  return { categories, expenses, notes, inbox, merchant_rules, recurring };
 }
 
 /**

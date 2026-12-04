@@ -95,6 +95,7 @@ export function SettingsScreen() {
         What happens when you've already picked a category for a shop before. Applies to shops you sort from now on.
       </Text>
       <Row left="🏪" title="Merchant rules" subtitle="Which shop goes where" right="›" onPress={() => nav.push({ name: 'rules' })} />
+      <Row left="🔁" title="Recurring expenses" subtitle="Rent, subscriptions, insurance" right="›" onPress={() => nav.push({ name: 'recurring' })} />
 
       <Section title="Revolut capture" />
       <Card style={{ gap: 10 }}>

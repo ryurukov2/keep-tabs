@@ -10,6 +10,7 @@ export const BACKUP_COLUMNS = {
   notes: ['id', 'category_id', 'type', 'title', 'body', 'due_date', 'repeat_months', 'remind_days', 'done', 'url', 'price_cents', 'priority', 'photos', 'created_at', 'updated_at'],
   inbox: ['id', 'raw_text', 'amount_cents', 'currency', 'merchant', 'posted_at', 'status', 'expense_id'],
   merchant_rules: ['merchant_key', 'category_id', 'mode'],
+  recurring: ['id', 'category_id', 'amount_cents', 'currency', 'merchant', 'note', 'every_months', 'start_date', 'count', 'next_date', 'created_at'],
 };
 
 const isId = (v) => Number.isInteger(v) && v > 0;
@@ -22,6 +23,7 @@ const REQUIRED = {
   notes: (r) => isId(r.id) && typeof r.type === 'string' && typeof r.title === 'string',
   inbox: (r) => isId(r.id) && Number.isInteger(r.amount_cents) && typeof r.merchant === 'string',
   merchant_rules: (r) => typeof r.merchant_key === 'string' && isId(r.category_id),
+  recurring: (r) => isId(r.id) && Number.isInteger(r.amount_cents) && r.every_months > 0 && isDay(r.start_date) && isDay(r.next_date),
 };
 
 // the only columns that may hold null; a null anywhere else falls back to the default
@@ -34,6 +36,7 @@ const fill = (now) => ({
   notes: { created_at: now, updated_at: now },
   inbox: { raw_text: '', currency: 'EUR', posted_at: now },
   merchant_rules: {},
+  recurring: { created_at: now },
 });
 
 /**
@@ -67,7 +70,7 @@ export function parseBackup(text, now = Date.now()) {
   }
   // links to things that aren't in the file are dropped rather than refused
   const known = (id) => (id != null && catIds.has(id) ? id : null);
-  for (const r of [...data.expenses, ...data.notes]) if ('category_id' in r) r.category_id = known(r.category_id);
+  for (const r of [...data.expenses, ...data.notes, ...data.recurring]) if ('category_id' in r) r.category_id = known(r.category_id);
   data.merchant_rules = data.merchant_rules.filter((r) => catIds.has(r.category_id));
   const expenseIds = new Set(data.expenses.map((e) => e.id));
   for (const r of data.inbox) if (r.expense_id != null && !expenseIds.has(r.expense_id)) r.expense_id = null;

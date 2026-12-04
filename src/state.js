@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { inboxCount, listCategories, noteCounts, totals } from './repo';
+import { todayKey } from './dates.js';
+import { applyRecurring, inboxCount, listCategories, noteCounts, totals } from './repo';
 import { rescheduleNoteReminders } from './reminders';
 import { cleanupPhotos } from './photos';
 
@@ -29,6 +30,15 @@ export async function saveSettings(settings) {
   await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
+// recurring expenses are added on launch and then at most once per day, on a reload
+let recurringDay = null;
+async function addDueRecurring() {
+  const today = todayKey();
+  if (recurringDay === today) return;
+  recurringDay = today;
+  await applyRecurring(today).catch(() => {});
+}
+
 const DataContext = createContext(null);
 export const useData = () => useContext(DataContext);
 
@@ -37,6 +47,7 @@ export function DataProvider({ children }) {
   const [rev, setRev] = useState(0);
 
   const reload = useCallback(async () => {
+    await addDueRecurring();
     const [categories, t, notes, inbox, settings] = await Promise.all([listCategories(), totals(), noteCounts(), inboxCount(), loadSettings()]);
     setState({ categories, totals: t, notes, inbox, settings, ready: true });
   }, []);

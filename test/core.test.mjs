@@ -76,3 +76,16 @@ test('upcoming has no horizon; far dates go to Later', () => {
   const [soon, later] = splitLater(all, '2026-11-24');
   assert.deepEqual([soon.map((n) => n.id), later.map((n) => n.id)], [[1], [2]]);
 });
+
+test('recurring expenses catch up without drifting', async () => {
+  const { dueOccurrences } = await import('../src/recurring.js');
+  const rent = { start_date: '2026-01-31', every_months: 1, count: 1 };
+  assert.deepEqual(dueOccurrences(rent, '2026-01-31'), { dates: [], count: 1, next_date: '2026-02-28' });
+  const r = dueOccurrences(rent, '2026-04-15');
+  assert.deepEqual(r.dates, ['2026-02-28', '2026-03-31']);
+  assert.equal(r.next_date, '2026-04-30');
+  assert.deepEqual(dueOccurrences({ ...rent, count: r.count }, '2026-04-30').dates, ['2026-04-30']);
+  const yearly = { start_date: '2024-02-29', every_months: 12, count: 1 };
+  assert.deepEqual(dueOccurrences(yearly, '2028-03-01').dates, ['2025-02-28', '2026-02-28', '2027-02-28', '2028-02-29']);
+  assert.deepEqual(dueOccurrences({ ...rent, every_months: 0 }, '2030-01-01').dates, []);
+});

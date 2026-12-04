@@ -16,6 +16,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Nested categories, any depth**: *Car › Golf 6 › Fuel*, or just *Tools* with nothing inside. Add, rename, recolour, move (with everything inside) and delete. Nothing forces a sub-category: expenses and notes can go at any level.
 - **Roll-up totals**: each category shows its own expenses plus everything below it, for this month, this year or all time, with a 6-month bar chart.
 - **Quick expense entry**: amount, category (searchable by full path, e.g. "golf fuel"), date, shop and note. The **+** button preselects the category you're looking at.
+- **Recurring expenses**: rent, subscriptions, insurance. Set **Repeats** to monthly or yearly when adding an expense; due ones are added on launch (missed months are caught up, the 31st stays the month's last day). See or stop them in **Settings › Recurring expenses**.
 - **Notes in every category**, four kinds:
   - **Dates**: insurance expiry, inspection, vignette, oil change. Countdown, colour-coded when it's close or overdue, and notifications before the date (e.g. 14 and 2 days before, at 9:00). Repeating dates (yearly, every 6 months...) stay overdue until you tap **Renewed**, which moves them to the next date.
   - **To-dos** with a checkbox.
@@ -35,7 +36,7 @@ Capture uses Android's notification listener (`modules/payment-listener`, a smal
 
 ## How it works
 
-- **Data**: one SQLite database (`src/db.js`) with `categories` (a tree via `parent_id`), `expenses`, `notes`, `inbox` and `merchant_rules`. Money is stored as integer cents, days as `YYYY-MM-DD` strings. Schema changes are versioned migrations.
+- **Data**: one SQLite database (`src/db.js`) with `categories` (a tree via `parent_id`), `expenses`, `notes`, `inbox`, `merchant_rules` and `recurring`. Money is stored as integer cents, days as `YYYY-MM-DD` strings. Schema changes are versioned migrations.
 - **Totals**: one `GROUP BY category` query per range, then rolled up the tree in JS (`rollUp` in `src/tree.js`).
 - **Parsing payments** (`src/capture/parse.js`): finds an amount with a currency symbol or code on either side, handles `12,40` / `1,234.56` / `1 234,56`, takes the shop from "at …" / "to …" or the notification title, and skips money coming in, refunds, top-ups and transfers between own accounts.
 - **Merchant keys** (`src/capture/merchants.js`): "LIDL 1234 SOFIA BG" and "Lidl Sofia" both become `lidl sofia`, so rules survive small variations.
@@ -51,6 +52,7 @@ src/repo.js                all queries (categories, expenses, notes, inbox, rule
 src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/notes.js               note kinds, due dates, renewals, reminder dates
+src/recurring.js           recurring expense dates (catch-up without month-end drift)
 src/money.js, dates.js     formatting and parsing
 src/capture/               payment parsing, merchant memory, capture flow
 src/reminders.js           notifications (date reminders, "which category?")
@@ -59,7 +61,7 @@ src/export.js              CSV and JSON backup, picking a backup to restore
 src/backup.js              checking a backup before it replaces everything
 src/photos.js              note photos (picker, app-private copies, cleanup)
 src/components/            editors (expense, note, category), pickers, list rows
-src/screens/               Home (hub), space pages, Upcoming, Inbox, Search, Settings, Rules
+src/screens/               Home (hub), space pages, Upcoming, Inbox, Search, Settings, Rules, Recurring
 modules/payment-listener/  Android notification listener -> headless JS task (index.js)
 test/                      unit tests for the pure logic (node --test)
 ```

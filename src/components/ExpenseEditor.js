@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { centsToInput, parseAmount } from '../money.js';
 import { todayKey } from '../dates.js';
-import { addExpense, deleteExpense, updateExpense } from '../repo';
+import { EXPENSE_REPEATS } from '../recurring.js';
+import { addExpense, addRecurring, applyRecurring, deleteExpense, updateExpense } from '../repo';
 import { useData } from '../state';
-import { Btn, COLORS, Field, Sheet, styles, tint } from '../ui';
+import { Btn, COLORS, Field, Pills, Sheet, styles, tint } from '../ui';
 import { CategoryField } from './CategoryField';
 import { CategoryPicker } from './CategoryPicker';
 import { DateField } from './DateField';
@@ -20,6 +21,7 @@ export function ExpenseEditor({ visible, expense, defaultCategoryId = null, onCl
   const [date, setDate] = useState(todayKey());
   const [merchant, setMerchant] = useState('');
   const [note, setNote] = useState('');
+  const [repeat, setRepeat] = useState(0);
   const [picking, setPicking] = useState(false);
 
   useEffect(() => {
@@ -29,6 +31,7 @@ export function ExpenseEditor({ visible, expense, defaultCategoryId = null, onCl
     setDate(expense?.date ?? todayKey());
     setMerchant(expense?.merchant ?? '');
     setNote(expense?.note ?? '');
+    setRepeat(0);
   }, [visible, expense, defaultCategoryId]);
 
   const cents = parseAmount(amount);
@@ -37,7 +40,13 @@ export function ExpenseEditor({ visible, expense, defaultCategoryId = null, onCl
     if (!cents) return;
     const data = { categoryId, amountCents: cents, date, merchant, note, currency: settings.currency };
     if (expense) await updateExpense(expense.id, data);
-    else await addExpense(data);
+    else {
+      await addExpense(data);
+      if (repeat) {
+        await addRecurring({ ...data, everyMonths: repeat, startDate: date });
+        await applyRecurring(); // a back-dated start catches up right away
+      }
+    }
     changed();
     onClose();
   };
@@ -72,6 +81,13 @@ export function ExpenseEditor({ visible, expense, defaultCategoryId = null, onCl
         <DateField label="Date" value={date} onChange={setDate} />
         <Field label="Where (optional)" value={merchant} onChangeText={setMerchant} placeholder="Shell, Lidl, mechanic..." />
         <Field label="Note (optional)" value={note} onChangeText={setNote} placeholder="e.g. 45 L, oil filter" multiline />
+        {!expense ? (
+          <>
+            <Text style={styles.label}>Repeats</Text>
+            <Pills value={repeat} onChange={setRepeat} options={EXPENSE_REPEATS} />
+            {repeat ? <Text style={styles.muted}>Added again automatically on the same day of each {repeat === 12 ? 'year' : 'month'}. Stop it in Settings › Recurring expenses.</Text> : null}
+          </>
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
           {expense ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}
           <Btn label={expense ? 'Save' : 'Add expense'} color={COLORS.blue} flex disabled={!cents} onPress={save} />

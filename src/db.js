@@ -71,6 +71,22 @@ const MIGRATIONS = [
   `,
   // v2: photos on notes (JSON array of file URIs in the app's documents folder)
   `ALTER TABLE notes ADD COLUMN photos TEXT NOT NULL DEFAULT '[]';`,
+  // v3: recurring expenses; `count` occurrences were added, the next one is due on next_date
+  `
+  CREATE TABLE recurring (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    amount_cents INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'EUR',
+    merchant TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    every_months INTEGER NOT NULL,
+    start_date TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 1,
+    next_date TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 let dbPromise = null;

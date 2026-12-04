@@ -12,6 +12,7 @@ import { NoteEditor } from './src/components/NoteEditor';
 import { CategoryScreen } from './src/screens/CategoryScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { InboxScreen } from './src/screens/InboxScreen';
+import { RecurringScreen } from './src/screens/RecurringScreen';
 import { RulesScreen } from './src/screens/RulesScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
@@ -60,6 +61,8 @@ function Screen({ route }) {
       return <SearchScreen />;
     case 'rules':
       return <RulesScreen />;
+    case 'recurring':
+      return <RecurringScreen />;
     default:
       return null;
   }
