@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
+import { centsToInput, parseAmount } from '../money.js';
 import { canMove, descendantIds, pathLabel } from '../tree.js';
 import { addCategory, deleteCategory, updateCategory } from '../repo';
 import { useData } from '../state';
@@ -11,11 +12,12 @@ const EMOJIS = ['🚗', '🏍️', '🚲', '🏠', '🔧', '🛠️', '🍽️',
 
 /** Create a category (under `parentId`), or rename / recolour / move / delete one. */
 export function CategoryEditor({ visible, category, parentId = null, onClose, onDeleted }) {
-  const { categories, changed } = useData();
+  const { categories, settings, changed } = useData();
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState('');
   const [color, setColor] = useState(PALETTE[0]);
   const [parent, setParent] = useState(null);
+  const [budget, setBudget] = useState('');
   const [moving, setMoving] = useState(false);
 
   useEffect(() => {
@@ -25,14 +27,17 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
     setEmoji(category?.emoji ?? '');
     setColor(category?.color ?? parentCat?.color ?? PALETTE[0]);
     setParent(category ? category.parent_id : parentId);
+    setBudget(centsToInput(category?.budget_cents));
   }, [visible, category, parentId, categories]);
 
   const parentCat = categories.find((c) => c.id === parent);
+  const budgetInvalid = budget.trim() !== '' && !parseAmount(budget);
 
   const save = async () => {
-    if (!name.trim()) return;
-    if (category) await updateCategory(category.id, { name, emoji, color, parentId: parent });
-    else await addCategory({ parentId: parent, name, emoji, color });
+    if (!name.trim() || budgetInvalid) return;
+    const budgetCents = parseAmount(budget);
+    if (category) await updateCategory(category.id, { name, emoji, color, parentId: parent, budgetCents });
+    else await addCategory({ parentId: parent, name, emoji, color, budgetCents });
     changed();
     onClose();
   };
@@ -83,10 +88,18 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
             />
           ))}
         </View>
+        <Field
+          label={`Monthly budget (${settings.currency}, optional)`}
+          value={budget}
+          onChangeText={setBudget}
+          keyboardType="decimal-pad"
+          placeholder="No budget"
+        />
+        <Text style={styles.muted}>{budgetInvalid ? 'Enter an amount, or leave it empty.' : 'Covers everything inside this space. You’re told when a month goes over.'}</Text>
         <CategoryField label="Inside" value={parent} emptyLabel="Top level" onPress={() => setMoving(true)} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
           {category ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}
-          <Btn label="Save" color={COLORS.blue} flex disabled={!name.trim()} onPress={save} />
+          <Btn label="Save" color={COLORS.blue} flex disabled={!name.trim() || budgetInvalid} onPress={save} />
         </View>
       </Sheet>
       <CategoryPicker

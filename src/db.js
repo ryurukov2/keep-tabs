@@ -87,6 +87,8 @@ const MIGRATIONS = [
     created_at INTEGER NOT NULL
   );
   `,
+  // v4: optional monthly budget per space (covers everything inside it)
+  `ALTER TABLE categories ADD COLUMN budget_cents INTEGER;`,
 ];
 
 let dbPromise = null;

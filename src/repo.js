@@ -18,32 +18,34 @@ export async function listCategories() {
   return db.getAllAsync('SELECT * FROM categories ORDER BY sort, name');
 }
 
-export async function addCategory({ parentId = null, name, emoji = '', color = '#3b82f6' }) {
+export async function addCategory({ parentId = null, name, emoji = '', color = '#3b82f6', budgetCents = null }) {
   const db = await getDb();
   const { n } = await db.getFirstAsync(
     'SELECT COUNT(*) AS n FROM categories WHERE parent_id IS ?',
     parentId,
   );
   const r = await db.runAsync(
-    'INSERT INTO categories (parent_id, name, emoji, color, sort, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO categories (parent_id, name, emoji, color, sort, created_at, budget_cents) VALUES (?, ?, ?, ?, ?, ?, ?)',
     parentId,
     name.trim(),
     emoji,
     color,
     n,
     now(),
+    budgetCents,
   );
   return r.lastInsertRowId;
 }
 
-export async function updateCategory(id, { name, emoji, color, parentId }) {
+export async function updateCategory(id, { name, emoji, color, parentId, budgetCents = null }) {
   const db = await getDb();
   await db.runAsync(
-    'UPDATE categories SET name = ?, emoji = ?, color = ?, parent_id = ? WHERE id = ?',
+    'UPDATE categories SET name = ?, emoji = ?, color = ?, parent_id = ?, budget_cents = ? WHERE id = ?',
     name.trim(),
     emoji,
     color,
     parentId ?? null,
+    budgetCents,
     id,
   );
 }

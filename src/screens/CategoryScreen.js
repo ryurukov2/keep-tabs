@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { fmtMoney, fmtMoneyShort } from '../money.js';
 import { fmtMonth } from '../dates.js';
+import { budgetLabel, budgetStatus } from '../budget.js';
 import { NOTE_TYPES, compareNotes } from '../notes.js';
 import { childrenMap, pathOf } from '../tree.js';
 import { listExpenses, listNotes, monthlySeries } from '../repo';
 import { useData } from '../state';
 import { useNav } from '../nav';
 import { ExpenseRow, NoteRow } from '../components/Rows';
-import { Bars, Card, Chip, COLORS, Empty, Icon, IconBtn, Pills, Row, Section, styles, tap, Tile, tint } from '../ui';
+import { Bars, BudgetBar, Card, Chip, COLORS, Empty, Icon, IconBtn, Pills, Row, Section, styles, tap, Tile, tint } from '../ui';
 
 const RANGES = [
   { value: 'month', label: 'Month' },
@@ -59,6 +60,7 @@ export function CategoryScreen({ id }) {
   const total = isRoot ? totals?.[`${range}Total`] : isNone ? totals?.[`${range}Uncategorised`] : totals?.[range].get(id);
   const open = notes.filter((n) => !n.done).sort(compareNotes);
   const done = notes.filter((n) => n.done);
+  const budget = budgetStatus(cat, totals?.month);
   const title = isRoot ? 'All spaces' : isNone ? 'Uncategorised' : cat?.name ?? '';
 
   return (
@@ -197,6 +199,14 @@ export function CategoryScreen({ id }) {
               <Pills value={range} onChange={setRange} options={RANGES} />
               <Text style={styles.big}>{fmtMoney(total ?? 0, settings.currency)}</Text>
               {kids.length && cat ? <Text style={styles.muted}>Includes everything inside {cat.name}</Text> : null}
+              {budget ? (
+                <View style={{ gap: 6 }}>
+                  <BudgetBar status={budget} color={color} />
+                  <Text style={[styles.muted, budget.over && { color: COLORS.red }]}>
+                    {budgetLabel(budget, settings.currency)} budget this month{budget.over ? ' · over budget' : ''}
+                  </Text>
+                </View>
+              ) : null}
               {series.some((s) => s.total) ? (
                 <Bars
                   height={100}

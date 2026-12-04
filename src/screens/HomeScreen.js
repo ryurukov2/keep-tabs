@@ -3,13 +3,14 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { fmtMoney, fmtMoneyShort } from '../money.js';
 import { fmtMonth, todayKey } from '../dates.js';
 import { urgency } from '../notes.js';
+import { budgetLabel, budgetStatus, overBudget } from '../budget.js';
 import { compareUpcoming, openTodos, upcomingNotes } from '../upcoming.js';
-import { childrenMap } from '../tree.js';
+import { childrenMap, pathLabel } from '../tree.js';
 import { listNotes, monthlySeries } from '../repo';
 import { useData } from '../state';
 import { useNav } from '../nav';
 import { NoteRow } from '../components/Rows';
-import { Bars, Card, COLORS, Empty, Icon, Row, SearchBar, Section, styles, tap, Tile, tint } from '../ui';
+import { Bars, BudgetBar, Card, COLORS, Empty, Icon, Row, SearchBar, Section, styles, tap, Tile, tint } from '../ui';
 
 function greeting() {
   const h = new Date().getHours();
@@ -46,7 +47,8 @@ export function HomeScreen() {
   const spaces = kids.get(null) ?? [];
   const monthTotal = totals?.monthTotal ?? 0;
   const lastMonth = series.length > 1 ? series[series.length - 2].total : 0;
-  const calm = !attention.length && !todos.length && !inbox;
+  const over = useMemo(() => overBudget(categories, totals?.month), [categories, totals]);
+  const calm = !attention.length && !todos.length && !inbox && !over.length;
 
   return (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -76,6 +78,16 @@ export function HomeScreen() {
               onPress={() => nav.tab('inbox')}
             />
           ) : null}
+          {over.map(({ category: c, status }) => (
+            <Row
+              key={`budget-${c.id}`}
+              left={{ icon: 'alert-circle-outline', color: COLORS.red }}
+              title={`${pathLabel(categories, c.id)} over budget`}
+              subtitle={`${budgetLabel(status, settings.currency)} this month`}
+              chevron
+              onPress={() => nav.openCategory(c.id)}
+            />
+          ))}
           {attention.slice(0, 4).map((n) => (
             <NoteRow key={n.id} note={n} showCategory onPress={() => nav.editNote(n)} />
           ))}
@@ -91,6 +103,7 @@ export function HomeScreen() {
           const inside = (kids.get(c.id) ?? []).map((k) => k.name);
           const count = noteCounts?.rolled.get(c.id) ?? 0;
           const month = totals?.month.get(c.id) ?? 0;
+          const budget = budgetStatus(c, totals?.month);
           return (
             <Pressable
               key={c.id}
@@ -109,8 +122,13 @@ export function HomeScreen() {
               </Text>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
                 <Meta icon="document-text-outline" text={String(count)} />
-                {month ? <Meta icon="wallet-outline" text={fmtMoneyShort(month, settings.currency)} /> : null}
+                {month || budget ? <Meta icon="wallet-outline" text={budget ? `${fmtMoneyShort(month, settings.currency)} / ${fmtMoneyShort(budget.budget, settings.currency)}` : fmtMoneyShort(month, settings.currency)} /> : null}
               </View>
+              {budget ? (
+                <View style={{ marginTop: 8 }}>
+                  <BudgetBar status={budget} color={c.color} />
+                </View>
+              ) : null}
             </Pressable>
           );
         })}

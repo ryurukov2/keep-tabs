@@ -89,3 +89,13 @@ test('recurring expenses catch up without drifting', async () => {
   assert.deepEqual(dueOccurrences(yearly, '2028-03-01').dates, ['2025-02-28', '2026-02-28', '2027-02-28', '2028-02-29']);
   assert.deepEqual(dueOccurrences({ ...rent, every_months: 0 }, '2030-01-01').dates, []);
 });
+
+test('budgets use the rolled-up month total', async () => {
+  const { budgetStatus, overBudget } = await import('../src/budget.js');
+  const list = [{ ...cats[0], budget_cents: 10000 }, { ...cats[1], budget_cents: 5000 }, { ...cats[4], budget_cents: null }];
+  const month = rollUp(cats, { 1: 2000, 3: 9000, 5: 99999 });
+  assert.deepEqual(budgetStatus(list[0], month), { spent: 11000, budget: 10000, ratio: 1, over: true });
+  assert.equal(budgetStatus(list[2], month), null);
+  assert.equal(budgetStatus({ id: 9, budget_cents: 100 }, month).spent, 0);
+  assert.deepEqual(overBudget(list, month).map((x) => x.category.id), [2, 1]);
+});

@@ -276,6 +276,15 @@ export function Bars({ data, color = COLORS.blue, format, height = 120 }) {
   );
 }
 
+/** Thin progress bar for a budget; turns red once it's over. */
+export function BudgetBar({ status, color = COLORS.blue }) {
+  return (
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: COLORS.raised, overflow: 'hidden' }}>
+      <View style={{ width: `${Math.max(2, status.ratio * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: status.over ? COLORS.red : color }} />
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg, paddingTop: 44 },
   content: { padding: 20, paddingBottom: 140, gap: 0 },

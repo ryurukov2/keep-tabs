@@ -15,6 +15,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 
 - **Nested categories, any depth**: *Car › Golf 6 › Fuel*, or just *Tools* with nothing inside. Add, rename, recolour, move (with everything inside) and delete. Nothing forces a sub-category: expenses and notes can go at any level.
 - **Roll-up totals**: each category shows its own expenses plus everything below it, for this month, this year or all time, with a 6-month bar chart.
+- **Monthly budgets**: give a space a monthly amount (it covers everything inside it). Its page and Home card show a progress bar, and Home's *Needs attention* says when a space goes over.
 - **Quick expense entry**: amount, category (searchable by full path, e.g. "golf fuel"), date, shop and note. The **+** button preselects the category you're looking at.
 - **Recurring expenses**: rent, subscriptions, insurance. Set **Repeats** to monthly or yearly when adding an expense; due ones are added on launch (missed months are caught up, the 31st stays the month's last day). See or stop them in **Settings › Recurring expenses**.
 - **Notes in every category**, four kinds:
@@ -51,6 +52,7 @@ src/db.js                  SQLite schema, migrations, starter categories
 src/repo.js                all queries (categories, expenses, notes, inbox, rules, search)
 src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
+src/budget.js              monthly budgets against rolled-up totals
 src/notes.js               note kinds, due dates, renewals, reminder dates
 src/recurring.js           recurring expense dates (catch-up without month-end drift)
 src/money.js, dates.js     formatting and parsing

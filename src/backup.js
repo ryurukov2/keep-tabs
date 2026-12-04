@@ -5,7 +5,7 @@
  */
 
 export const BACKUP_COLUMNS = {
-  categories: ['id', 'parent_id', 'name', 'emoji', 'color', 'sort', 'created_at'],
+  categories: ['id', 'parent_id', 'name', 'emoji', 'color', 'sort', 'created_at', 'budget_cents'],
   expenses: ['id', 'category_id', 'amount_cents', 'currency', 'date', 'note', 'merchant', 'source', 'created_at'],
   notes: ['id', 'category_id', 'type', 'title', 'body', 'due_date', 'repeat_months', 'remind_days', 'done', 'url', 'price_cents', 'priority', 'photos', 'created_at', 'updated_at'],
   inbox: ['id', 'raw_text', 'amount_cents', 'currency', 'merchant', 'posted_at', 'status', 'expense_id'],
@@ -27,7 +27,7 @@ const REQUIRED = {
 };
 
 // the only columns that may hold null; a null anywhere else falls back to the default
-const NULLABLE = new Set(['parent_id', 'category_id', 'due_date', 'price_cents', 'expense_id']);
+const NULLABLE = new Set(['parent_id', 'category_id', 'due_date', 'price_cents', 'expense_id', 'budget_cents']);
 
 // NOT NULL columns without a database default
 const fill = (now) => ({
