@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { fmtMoney, fmtMoneyShort } from '../money.js';
 import { fmtMonth, todayKey } from '../dates.js';
-import { urgency } from '../notes.js';
+import { pinnedNotes, urgency } from '../notes.js';
 import { budgetLabel, budgetStatus, overBudget } from '../budget.js';
 import { compareUpcoming, openTodos, upcomingNotes } from '../upcoming.js';
-import { childrenMap, pathLabel } from '../tree.js';
+import { childrenMap, pathLabel, pathOf } from '../tree.js';
 import { listNotes, monthlySeries } from '../repo';
 import { useData } from '../state';
 import { useNav } from '../nav';
@@ -40,6 +40,7 @@ export function HomeScreen() {
         .sort(compareUpcoming),
     [notes, today],
   );
+  const pinned = useMemo(() => pinnedNotes(notes), [notes]);
   const todos = useMemo(() => openTodos(notes).slice(0, 3), [notes]);
   const nextDate = useMemo(() => upcomingNotes(notes).sort(compareUpcoming).find((n) => urgency(n, today) === 'later'), [notes, today]);
 
@@ -96,6 +97,42 @@ export function HomeScreen() {
           ))}
         </Card>
       )}
+
+      {pinned.length ? (
+        <>
+          <Section title="Pinned" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 20 }} style={{ marginHorizontal: -20, paddingLeft: 20 }}>
+            {pinned.map((n) => {
+              const space = n.category_id != null ? pathOf(categories, n.category_id)[0] : null;
+              return (
+                <Pressable
+                  key={n.id}
+                  onPress={() => {
+                    tap();
+                    nav.editNote(n);
+                  }}
+                  style={({ pressed }) => [styles.card, pinCard, pressed && { backgroundColor: COLORS.cardHi }]}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <Icon name="pin" size={12} color={COLORS.amber} />
+                    <Text style={[styles.muted, { flexShrink: 1, fontSize: 12 }]} numberOfLines={1}>
+                      {space ? `${space.emoji ? `${space.emoji} ` : ''}${space.name}` : 'General'}
+                    </Text>
+                  </View>
+                  <Text style={[styles.rowTitle, { fontWeight: '700', marginTop: 4 }]} numberOfLines={1}>
+                    {n.title}
+                  </Text>
+                  {n.body ? (
+                    <Text style={styles.muted} numberOfLines={1}>
+                      {n.body.split('\n')[0]}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </>
+      ) : null}
 
       <Section title="Spaces" action="+ New" onAction={() => nav.editCategory(null, null)} />
       <View style={styles.grid}>
@@ -172,6 +209,7 @@ function Meta({ icon, text }) {
   );
 }
 
+const pinCard = { width: 168, paddingVertical: 12, paddingHorizontal: 14 };
 const spaceCard = { width: '48%', flexGrow: 1, minHeight: 138, padding: 14 };
 const newCard = {
   borderRadius: 22,

@@ -89,6 +89,8 @@ const MIGRATIONS = [
   `,
   // v4: optional monthly budget per space (covers everything inside it)
   `ALTER TABLE categories ADD COLUMN budget_cents INTEGER;`,
+  // v5: pinned notes come first in their space and on Home
+  `ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 let dbPromise = null;

@@ -23,6 +23,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
   - **To-dos** with a checkbox.
   - **Wishlist**: upgrades and items to buy, with a link, price and priority. **Bought** turns it into an expense.
   - **Plain notes**: tyre sizes, part numbers, VIN, contacts.
+- **Pinned notes**: pin the ones you look up often (tyre size, VIN, door code); they come first in their space and sit in a strip on Home.
 - **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
 - **Payment capture (Revolut)**: a bank notification like "€12.40 at Shell" is parsed into amount, currency and shop, lands in an **Inbox**, and a notification asks *which category?* with quick-pick buttons that work without opening the app.
 - **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). Rules can be changed or forgotten.

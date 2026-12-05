@@ -75,9 +75,12 @@ export function NoteRow({ note: n, onPress, showCategory }) {
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { backgroundColor: COLORS.cardHi }, n.done && { opacity: 0.5 }]}>
       <View style={{ width: 36, alignItems: 'center' }}>{left}</View>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.rowTitle, n.done && { textDecorationLine: 'line-through' }]} numberOfLines={1}>
-          {n.title}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          {n.pinned && !n.done ? <Icon name="pin" size={13} color={COLORS.amber} /> : null}
+          <Text style={[styles.rowTitle, { flexShrink: 1 }, n.done && { textDecorationLine: 'line-through' }]} numberOfLines={1}>
+            {n.title}
+          </Text>
+        </View>
         {subtitle ? (
           <Text style={styles.muted} numberOfLines={1}>
             {subtitle}

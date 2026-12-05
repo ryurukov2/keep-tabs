@@ -7,7 +7,7 @@
 export const BACKUP_COLUMNS = {
   categories: ['id', 'parent_id', 'name', 'emoji', 'color', 'sort', 'created_at', 'budget_cents'],
   expenses: ['id', 'category_id', 'amount_cents', 'currency', 'date', 'note', 'merchant', 'source', 'created_at'],
-  notes: ['id', 'category_id', 'type', 'title', 'body', 'due_date', 'repeat_months', 'remind_days', 'done', 'url', 'price_cents', 'priority', 'photos', 'created_at', 'updated_at'],
+  notes: ['id', 'category_id', 'type', 'title', 'body', 'due_date', 'repeat_months', 'remind_days', 'done', 'url', 'price_cents', 'priority', 'photos', 'created_at', 'updated_at', 'pinned'],
   inbox: ['id', 'raw_text', 'amount_cents', 'currency', 'merchant', 'posted_at', 'status', 'expense_id'],
   merchant_rules: ['merchant_key', 'category_id', 'mode'],
   recurring: ['id', 'category_id', 'amount_cents', 'currency', 'merchant', 'note', 'every_months', 'start_date', 'count', 'next_date', 'created_at'],

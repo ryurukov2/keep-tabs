@@ -166,8 +166,20 @@ export function CategoryScreen({ id }) {
                 </Pressable>
               ))}
             </View>
+            {open.some((n) => n.pinned) ? (
+              <View>
+                <Section title="Pinned" />
+                <Card style={{ paddingVertical: 4, paddingHorizontal: 6 }}>
+                  {open
+                    .filter((n) => n.pinned)
+                    .map((n) => (
+                      <NoteRow key={n.id} note={n} showCategory={n.category_id !== id && !isRoot} onPress={() => nav.editNote(n)} />
+                    ))}
+                </Card>
+              </View>
+            ) : null}
             {NOTE_GROUPS.map(({ type, title: groupTitle }) => {
-              const list = open.filter((n) => n.type === type);
+              const list = open.filter((n) => n.type === type && !n.pinned);
               if (!list.length) return null;
               return (
                 <View key={type}>

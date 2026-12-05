@@ -99,3 +99,15 @@ test('budgets use the rolled-up month total', async () => {
   assert.equal(budgetStatus({ id: 9, budget_cents: 100 }, month).spent, 0);
   assert.deepEqual(overBudget(list, month).map((x) => x.category.id), [2, 1]);
 });
+
+test('pinned notes come first', async () => {
+  const { compareNotes, pinnedNotes } = await import('../src/notes.js');
+  const notes = [
+    { id: 1, type: 'plain', done: 0, pinned: 0, updated_at: 3 },
+    { id: 2, type: 'plain', done: 0, pinned: 1, updated_at: 1 },
+    { id: 3, type: 'plain', done: 1, pinned: 1, updated_at: 2 },
+    { id: 4, type: 'dated', due_date: '2026-12-01', done: 0, pinned: 0, updated_at: 0 },
+  ];
+  assert.deepEqual([...notes].sort((a, b) => compareNotes(a, b)).map((n) => n.id), [2, 4, 1, 3]);
+  assert.deepEqual(pinnedNotes(notes).map((n) => n.id), [2]);
+});

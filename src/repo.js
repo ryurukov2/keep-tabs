@@ -298,6 +298,7 @@ export async function saveNote(note) {
     price_cents: note.price_cents ?? null,
     priority: note.priority ?? 0,
     photos: JSON.stringify(note.photos ?? []),
+    pinned: note.pinned ? 1 : 0,
     updated_at: now(),
   };
   const cols = Object.keys(fields);

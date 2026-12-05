@@ -6,7 +6,7 @@ import { fmtDay } from '../dates.js';
 import { addExpense, deleteNote, parsePhotos, saveNote } from '../repo';
 import { PhotoStrip } from './PhotoStrip';
 import { useData } from '../state';
-import { Btn, COLORS, Field, Pills, Sheet, styles, tint } from '../ui';
+import { Btn, COLORS, Field, Icon, Pills, Sheet, styles, tint } from '../ui';
 import { CategoryField } from './CategoryField';
 import { CategoryPicker } from './CategoryPicker';
 import { DateField } from './DateField';
@@ -32,6 +32,7 @@ const blank = (type, categoryId) => ({
   price_cents: null,
   priority: 0,
   photos: [],
+  pinned: 0,
 });
 
 /** Add or edit a note of any type (dated reminder, to-do, wishlist item, plain note). */
@@ -164,6 +165,14 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
         <PhotoStrip photos={n.photos} onChange={(photos) => set({ photos })} />
 
         <CategoryField value={n.category_id} emptyLabel="General (no category)" onPress={() => setPicking(true)} />
+
+        <Pressable onPress={() => set({ pinned: n.pinned ? 0 : 1 })} style={[styles.row, { paddingHorizontal: 0 }]}>
+          <Icon name={n.pinned ? 'pin' : 'pin-outline'} size={22} color={n.pinned ? COLORS.amber : COLORS.label} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle}>{n.pinned ? 'Pinned' : 'Pin to top'}</Text>
+            <Text style={styles.muted}>First in its space and on Home</Text>
+          </View>
+        </Pressable>
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
           {note ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}
