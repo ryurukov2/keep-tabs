@@ -27,7 +27,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Suggested notes for new spaces**: name a new space "BMW", "Apartment" or "Dog" and it offers the usual notes (insurance, inspection, vignette, oil change, tyre size...) to tick and add in one tap. Dates are filled in later.
 - **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
 - **Payment capture (Revolut)**: a bank notification like "€12.40 at Shell" is parsed into amount, currency and shop, lands in an **Inbox**, and a notification asks *which category?* with quick-pick buttons that work without opening the app.
-- **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). Rules can be changed or forgotten.
+- **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). In **Merchant rules** you can search shops, move one to another category, switch it between auto / suggest / always ask, or forget it.
 - **Photos on notes**: take or pick photos (insurance policy, receipt, a part's label); they're copied into the app so they survive gallery clean-ups.
 - **Search** across categories, notes (title, text, links) and expenses (shop, note).
 - **Export and restore**: expenses as CSV, or a full JSON backup, through the share sheet. **Restore from backup** checks the file and replaces everything with it (photos from another phone show as missing).
