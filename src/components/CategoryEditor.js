@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { centsToInput, parseAmount } from '../money.js';
 import { canMove, descendantIds, pathLabel } from '../tree.js';
-import { addCategory, deleteCategory, updateCategory } from '../repo';
+import { templateFor } from '../templates.js';
+import { NOTE_TYPES } from '../notes.js';
+import { addCategory, deleteCategory, saveNote, updateCategory } from '../repo';
 import { useData } from '../state';
-import { Btn, COLORS, Field, PALETTE, Sheet, styles, tint } from '../ui';
+import { Btn, COLORS, Field, Icon, PALETTE, Sheet, styles, tap, tint } from '../ui';
 import { CategoryField } from './CategoryField';
 import { CategoryPicker } from './CategoryPicker';
 
@@ -19,6 +21,12 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
   const [parent, setParent] = useState(null);
   const [budget, setBudget] = useState('');
   const [moving, setMoving] = useState(false);
+  const [suggest, setSuggest] = useState(null); // { categoryId, name, template, picked: Set of indexes }
+
+  // separate from the form reset below, which also re-runs when categories reload
+  useEffect(() => {
+    if (visible) setSuggest(null);
+  }, [visible]);
 
   useEffect(() => {
     if (!visible) return;
@@ -37,8 +45,34 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
     if (!name.trim() || budgetInvalid) return;
     const budgetCents = parseAmount(budget);
     if (category) await updateCategory(category.id, { name, emoji, color, parentId: parent, budgetCents });
-    else await addCategory({ parentId: parent, name, emoji, color, budgetCents });
+    else {
+      const id = await addCategory({ parentId: parent, name, emoji, color, budgetCents });
+      const template = templateFor(name);
+      if (template) {
+        // a new car, home... gets its usual notes offered once
+        changed();
+        setSuggest({ categoryId: id, name: name.trim(), template, picked: new Set(template.notes.map((_, i) => i)) });
+        return;
+      }
+    }
     changed();
+    onClose();
+  };
+
+  const togglePick = (i) => {
+    tap();
+    setSuggest((s) => {
+      const picked = new Set(s.picked);
+      picked.has(i) ? picked.delete(i) : picked.add(i);
+      return { ...s, picked };
+    });
+  };
+
+  const addSuggested = async () => {
+    for (const i of [...suggest.picked].sort((a, b) => a - b)) {
+      await saveNote({ ...suggest.template.notes[i], category_id: suggest.categoryId });
+    }
+    changed({ notes: true });
     onClose();
   };
 
@@ -67,7 +101,25 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
 
   return (
     <>
-      <Sheet visible={visible && !moving} title={category ? `Edit ${category.name}` : parentCat ? `New inside ${parentCat.name}` : 'New category'} onClose={onClose}>
+      <Sheet visible={visible && !!suggest} title={`Notes for ${suggest?.name ?? ''}?`} onClose={onClose}>
+        <Text style={styles.muted}>Things most people keep for a {suggest?.template.label}. Pick the ones you want; dates can be filled in later.</Text>
+        <View>
+          {suggest?.template.notes.map((t, i) => (
+            <Pressable key={t.title} onPress={() => togglePick(i)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: COLORS.cardHi }]}>
+              <Icon name={suggest.picked.has(i) ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={suggest.picked.has(i) ? COLORS.accent : COLORS.label} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{t.title}</Text>
+                <Text style={styles.muted}>{t.type === 'dated' ? `Date${t.repeat_months === 12 ? ', yearly' : ''}` : NOTE_TYPES[t.type].label}</Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Btn label="Skip" onPress={onClose} />
+          <Btn label={`Add ${suggest?.picked.size ?? 0} notes`} color={COLORS.blue} flex disabled={!suggest?.picked.size} onPress={addSuggested} />
+        </View>
+      </Sheet>
+      <Sheet visible={visible && !moving && !suggest} title={category ? `Edit ${category.name}` : parentCat ? `New inside ${parentCat.name}` : 'New category'} onClose={onClose}>
         <Field label="Name" value={name} onChangeText={setName} autoFocus={!category} placeholder={parentCat ? `e.g. inside ${parentCat.name}: BMW, Fuel, Garden` : "e.g. Car, Home, Health, Documents"} />
         <Text style={styles.label}>Icon</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

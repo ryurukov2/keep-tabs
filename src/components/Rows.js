@@ -46,6 +46,7 @@ export function NoteRow({ note: n, onPress, showCategory }) {
   }
 
   const subtitle = [
+    n.type === 'dated' && !due && !n.done ? 'No date yet, tap to set it' : '',
     due ? `${fmtDay(due)}${n.repeat_months ? ` · ${repeatLabel(n.repeat_months)}` : ''}` : '',
     n.type === 'wish' && n.priority ? ['', 'Want', 'Need'][n.priority] : '',
     where,

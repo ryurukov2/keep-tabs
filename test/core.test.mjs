@@ -111,3 +111,12 @@ test('pinned notes come first', async () => {
   assert.deepEqual([...notes].sort((a, b) => compareNotes(a, b)).map((n) => n.id), [2, 4, 1, 3]);
   assert.deepEqual(pinnedNotes(notes).map((n) => n.id), [2]);
 });
+
+test('space templates match whole words', async () => {
+  const { templateFor } = await import('../src/templates.js');
+  assert.equal(templateFor('My BMW 320d')?.kind, 'car');
+  assert.equal(templateFor('Apartment Sofia')?.kind, 'home');
+  assert.equal(templateFor('Cartoons'), null);
+  assert.equal(templateFor('Fuel'), null);
+  assert.equal(templateFor(''), null);
+});

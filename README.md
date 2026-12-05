@@ -24,6 +24,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
   - **Wishlist**: upgrades and items to buy, with a link, price and priority. **Bought** turns it into an expense.
   - **Plain notes**: tyre sizes, part numbers, VIN, contacts.
 - **Pinned notes**: pin the ones you look up often (tyre size, VIN, door code); they come first in their space and sit in a strip on Home.
+- **Suggested notes for new spaces**: name a new space "BMW", "Apartment" or "Dog" and it offers the usual notes (insurance, inspection, vignette, oil change, tyre size...) to tick and add in one tap. Dates are filled in later.
 - **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
 - **Payment capture (Revolut)**: a bank notification like "€12.40 at Shell" is parsed into amount, currency and shop, lands in an **Inbox**, and a notification asks *which category?* with quick-pick buttons that work without opening the app.
 - **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). Rules can be changed or forgotten.
@@ -55,6 +56,7 @@ src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/budget.js              monthly budgets against rolled-up totals
 src/notes.js               note kinds, due dates, renewals, reminder dates
+src/templates.js           suggested notes for new spaces (car, motorcycle, home, pet)
 src/recurring.js           recurring expense dates (catch-up without month-end drift)
 src/money.js, dates.js     formatting and parsing
 src/capture/               payment parsing, merchant memory, capture flow

@@ -91,6 +91,8 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
     onClose();
   };
   const next = note && n.type === 'dated' && !n.done ? renewedDue(note) : null;
+  // template notes start without a date; Renewed only makes sense once there is one
+  const canRenew = note && n.type === 'dated' && !n.done && note.due_date;
 
   return (
     <>
@@ -177,7 +179,7 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
           {note ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}
           {note && n.type === 'wish' && !n.done ? <Btn label="Bought" color={tint(COLORS.green)} textColor={COLORS.green} onPress={bought} /> : null}
-          {note && n.type === 'dated' && !n.done ? (
+          {canRenew ? (
             <Btn label={next ? `Renewed → ${fmtDay(next)}` : 'Done'} color={tint(COLORS.green)} textColor={COLORS.green} onPress={renewed} />
           ) : null}
           <Btn label="Save" color={COLORS.blue} flex disabled={!valid} onPress={save} />
