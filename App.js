@@ -8,6 +8,7 @@ import { DataProvider, useData } from './src/state';
 import { NavContext } from './src/nav';
 import { CategoryEditor } from './src/components/CategoryEditor';
 import { ExpenseEditor } from './src/components/ExpenseEditor';
+import { Intro } from './src/components/Intro';
 import { NoteEditor } from './src/components/NoteEditor';
 import { CategoryScreen } from './src/screens/CategoryScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -219,6 +220,7 @@ function Shell() {
           onClose={() => setEditor(null)}
           onDeleted={() => back()}
         />
+        {ready ? <Intro /> : null}
       </View>
     </NavContext.Provider>
   );

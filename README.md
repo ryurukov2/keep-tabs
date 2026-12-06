@@ -31,6 +31,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Photos on notes**: take or pick photos (insurance policy, receipt, a part's label); they're copied into the app so they survive gallery clean-ups.
 - **Search** across categories, notes (title, text, links) and expenses (shop, note).
 - **Export and restore**: expenses as CSV, or a full JSON backup, through the share sheet. **Restore from backup** checks the file and replaces everything with it (photos from another phone show as missing).
+- **First-launch intro**: three short cards (spaces, notes and dates, Revolut capture), shown once on a fresh install and skippable.
 - **Private**: everything stays on the phone. No account, no server, no analytics.
 
 ## Payment capture setup
@@ -57,6 +58,7 @@ src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/budget.js              monthly budgets against rolled-up totals
 src/notes.js               note kinds, due dates, renewals, reminder dates
 src/templates.js           suggested notes for new spaces (car, motorcycle, home, pet)
+src/intro.js               first-launch intro cards and the fresh-install check
 src/recurring.js           recurring expense dates (catch-up without month-end drift)
 src/money.js, dates.js     formatting and parsing
 src/capture/               payment parsing, merchant memory, capture flow

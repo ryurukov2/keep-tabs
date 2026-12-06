@@ -120,3 +120,12 @@ test('space templates match whole words', async () => {
   assert.equal(templateFor('Fuel'), null);
   assert.equal(templateFor(''), null);
 });
+
+test('intro only on a fresh install', async () => {
+  const { isFreshInstall } = await import('../src/intro.js');
+  const seed = ['Car', 'Home', 'Tools', 'Food', 'Hobbies'].map((name, i) => ({ id: i + 1, parent_id: null, name }));
+  assert.equal(isFreshInstall({ categories: seed, expenses: 0, notes: 0, inbox: 0 }), true);
+  assert.equal(isFreshInstall({ categories: seed.slice(1), expenses: 0, notes: 0, inbox: 0 }), true);
+  assert.equal(isFreshInstall({ categories: [...seed, { id: 9, parent_id: 1, name: 'BMW' }], expenses: 0, notes: 0, inbox: 0 }), false);
+  assert.equal(isFreshInstall({ categories: seed, expenses: 1, notes: 0, inbox: 0 }), false);
+});

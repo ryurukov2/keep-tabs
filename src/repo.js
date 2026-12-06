@@ -461,6 +461,14 @@ export async function deleteMerchantRule(key) {
   await db.runAsync('DELETE FROM merchant_rules WHERE merchant_key = ?', key);
 }
 
+/** How many expenses, notes and captured payments exist (for the first-launch check). */
+export async function dataCounts() {
+  const db = await getDb();
+  return db.getFirstAsync(
+    'SELECT (SELECT COUNT(*) FROM expenses) AS expenses, (SELECT COUNT(*) FROM notes) AS notes, (SELECT COUNT(*) FROM inbox) AS inbox',
+  );
+}
+
 // ---------- export ----------
 
 export async function allForExport() {
