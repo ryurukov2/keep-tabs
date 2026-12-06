@@ -30,13 +30,18 @@ export async function saveSettings(settings) {
   await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-// recurring expenses are added on launch and then at most once per day, on a reload
+// recurring expenses are added on launch and then at most once per day, on a reload;
+// a failed run is retried on the next reload
 let recurringDay = null;
 async function addDueRecurring() {
   const today = todayKey();
   if (recurringDay === today) return;
-  recurringDay = today;
-  await applyRecurring(today).catch(() => {});
+  try {
+    await applyRecurring(today);
+    recurringDay = today;
+  } catch {
+    // the data still loads; try again next time
+  }
 }
 
 const DataContext = createContext(null);

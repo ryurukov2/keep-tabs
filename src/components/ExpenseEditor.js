@@ -43,8 +43,9 @@ export function ExpenseEditor({ visible, expense, defaultCategoryId = null, onCl
     else {
       await addExpense(data);
       if (repeat) {
-        await addRecurring({ ...data, everyMonths: repeat, startDate: date });
-        await applyRecurring(); // a back-dated start catches up right away
+        const ruleId = await addRecurring({ ...data, everyMonths: repeat, startDate: date });
+        // a back-dated start catches up right away; if that fails, the next launch does it
+        await applyRecurring(todayKey(), ruleId).catch(() => {});
       }
     }
     changed();

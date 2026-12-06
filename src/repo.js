@@ -244,11 +244,11 @@ export async function categoryUsage(limit = 8) {
 
 // ---------- recurring expenses ----------
 
-/** A rule whose first occurrence (on `startDate`) was just added as a normal expense. */
+/** A rule whose first occurrence (on `startDate`) was just added as a normal expense. Returns its id. */
 export async function addRecurring({ categoryId, amountCents, currency = 'EUR', merchant = '', note = '', everyMonths, startDate }) {
   const db = await getDb();
   const rule = { start_date: startDate, every_months: everyMonths };
-  await db.runAsync(
+  const r = await db.runAsync(
     `INSERT INTO recurring (category_id, amount_cents, currency, merchant, note, every_months, start_date, count, next_date, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     categoryId ?? null,
@@ -261,6 +261,7 @@ export async function addRecurring({ categoryId, amountCents, currency = 'EUR', 
     occurrence(rule, 1),
     now(),
   );
+  return r.lastInsertRowId;
 }
 
 export async function listRecurring() {
@@ -274,20 +275,34 @@ export async function deleteRecurring(id) {
   await db.runAsync('DELETE FROM recurring WHERE id = ?', id);
 }
 
-/** Adds every due occurrence as a normal expense and moves the rules on. Returns how many. */
-export async function applyRecurring(today = todayKey()) {
+/**
+ * Adds every due occurrence as a normal expense and moves the rules on (only rule `id`,
+ * when given). Returns how many. Safe to run twice at once (launch reload and a new rule):
+ * a rule is claimed by moving its count on only if nobody else did first.
+ */
+export async function applyRecurring(today = todayKey(), id) {
   const db = await getDb();
-  const rules = await db.getAllAsync('SELECT * FROM recurring WHERE next_date <= ?', today);
+  const rules = id == null
+    ? await db.getAllAsync('SELECT * FROM recurring WHERE next_date <= ?', today)
+    : await db.getAllAsync('SELECT * FROM recurring WHERE next_date <= ? AND id = ?', today, id);
   let added = 0;
   for (const rule of rules) {
     const due = dueOccurrences(rule, today);
+    if (!due.dates.length) continue;
     await db.withTransactionAsync(async () => {
+      const claim = await db.runAsync(
+        'UPDATE recurring SET count = ?, next_date = ? WHERE id = ? AND count = ?',
+        due.count,
+        due.next_date,
+        rule.id,
+        rule.count,
+      );
+      if (!claim.changes) return; // already added by an overlapping run
       for (const date of due.dates) {
         await addExpense({ categoryId: rule.category_id, amountCents: rule.amount_cents, currency: rule.currency, date, merchant: rule.merchant, note: rule.note, source: 'recurring' });
       }
-      await db.runAsync('UPDATE recurring SET count = ?, next_date = ? WHERE id = ?', due.count, due.next_date, rule.id);
+      added += due.dates.length;
     });
-    added += due.dates.length;
   }
   return added;
 }
