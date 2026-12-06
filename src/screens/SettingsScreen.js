@@ -61,7 +61,7 @@ export function SettingsScreen() {
           try {
             await restoreAll(backup.data);
             changed({ notes: true });
-            Alert.alert('Restored', 'Photos from another phone may be missing; their notes are kept.');
+            Alert.alert('Restored', 'Photos from another phone may be missing; their notes are kept. Photo files on this phone are never deleted by a restore.');
           } catch (e) {
             Alert.alert('Restore failed', `Nothing was changed. ${String(e?.message ?? e)}`);
           }

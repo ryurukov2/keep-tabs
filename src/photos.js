@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
-import { usedPhotos } from './repo';
+import { takeDiscardedPhotos, usedPhotos } from './repo';
 
 /*
  * Photos on notes: insurance policy, receipt, a part's label. Picked or taken photos are
@@ -31,12 +31,18 @@ export async function addPhotos(source) {
   });
 }
 
-/** Deletes photo files that no note refers to any more (after deleting notes or removing photos). */
+/**
+ * Deletes the files of photos the user removed (note edited or deleted) that no note uses
+ * any more. Never sweeps the whole folder: after a restore, unmentioned photos must survive.
+ */
 export async function cleanupPhotos() {
-  const folder = new Directory(Paths.document, 'photos');
-  if (!folder.exists) return;
+  const removed = takeDiscardedPhotos();
+  if (!removed.length) return;
   const used = await usedPhotos();
-  for (const item of folder.list()) {
-    if (item instanceof File && !used.has(item.uri)) item.delete();
+  const own = dir().uri; // only ever touch the app's own copies
+  for (const uri of removed) {
+    if (used.has(uri) || !uri.startsWith(own)) continue;
+    const file = new File(uri);
+    if (file.exists) file.delete();
   }
 }

@@ -2,7 +2,7 @@ import { getDb } from './db';
 import { monthEnd, monthStart, todayKey, yearStart } from './dates.js';
 import { descendantIds, rollUp } from './tree.js';
 import { merchantKey } from './capture/merchants.js';
-import { BACKUP_COLUMNS } from './backup.js';
+import { BACKUP_COLUMNS, withKeptTables } from './backup.js';
 import { dueOccurrences, occurrence } from './recurring.js';
 
 /*
@@ -10,6 +10,25 @@ import { dueOccurrences, occurrence } from './recurring.js';
  */
 
 const now = () => Date.now();
+
+/*
+ * Photo files are only ever deleted after the user removed them (note edited or deleted,
+ * space deleted) in this session. A restore or anything else never marks files, so photos
+ * a restored backup doesn't mention stay on the phone.
+ */
+const discarded = new Set();
+
+async function discardPhotosOf(db, where, ...args) {
+  const rows = await db.getAllAsync(`SELECT photos FROM notes WHERE ${where}`, ...args);
+  for (const r of rows) for (const uri of parsePhotos(r.photos)) discarded.add(uri);
+}
+
+/** Photo URIs removed by the user since the last cleanup (cleared when taken). */
+export function takeDiscardedPhotos() {
+  const list = [...discarded];
+  discarded.clear();
+  return list;
+}
 
 // ---------- categories ----------
 
@@ -60,6 +79,7 @@ export async function deleteCategory(id) {
   const cat = cats.find((c) => c.id === id);
   const ids = [id, ...descendantIds(cats, id)];
   const marks = ids.map(() => '?').join(',');
+  await discardPhotosOf(db, `category_id IN (${marks})`, ...ids);
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE expenses SET category_id = ? WHERE category_id IN (${marks})`,
@@ -303,6 +323,9 @@ export async function saveNote(note) {
   };
   const cols = Object.keys(fields);
   if (note.id) {
+    const before = await db.getFirstAsync('SELECT photos FROM notes WHERE id = ?', note.id);
+    const kept = new Set(note.photos ?? []);
+    for (const uri of parsePhotos(before?.photos)) if (!kept.has(uri)) discarded.add(uri);
     await db.runAsync(
       `UPDATE notes SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
       ...Object.values(fields),
@@ -325,10 +348,11 @@ export async function setNoteDone(id, done) {
 
 export async function deleteNote(id) {
   const db = await getDb();
+  await discardPhotosOf(db, 'id = ?', id);
   await db.runAsync('DELETE FROM notes WHERE id = ?', id);
 }
 
-/** Every photo URI any note still uses (for cleaning up orphaned files). */
+/** Every photo URI any note still uses (a removed photo may be shared by another note). */
 export async function usedPhotos() {
   const db = await getDb();
   const rows = await db.getAllAsync("SELECT photos FROM notes WHERE photos != '[]'");
@@ -485,13 +509,15 @@ export async function allForExport() {
 }
 
 /**
- * Replaces every table with a checked backup (see parseBackup) in one transaction. Ids are
- * kept so categories, notes and expenses still point at each other.
+ * Restores a checked backup (see parseBackup) in one transaction. Ids are kept so categories,
+ * notes and expenses still point at each other. Tables the file lacks keep the phone's rows,
+ * re-inserted because clearing categories cascades into them.
  */
-export async function restoreAll(data) {
+export async function restoreAll(backup) {
   const db = await getDb();
   const tables = Object.keys(BACKUP_COLUMNS);
   await db.withTransactionAsync(async () => {
+    const data = withKeptTables(backup, await allForExport());
     // parents may come after their children in the file; checked again at commit
     await db.execAsync('PRAGMA defer_foreign_keys = ON');
     for (const table of [...tables].reverse()) await db.runAsync(`DELETE FROM ${table}`);
