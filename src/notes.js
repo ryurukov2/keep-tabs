@@ -67,12 +67,12 @@ export function reminderDates(note, today = todayKey()) {
     .filter((r) => r.date >= today);
 }
 
-/** Sort for a category's notes list: open before done, pinned first, dated by due date, then newest. */
 /** Open pinned notes, newest change first (Home's Pinned strip). */
 export function pinnedNotes(notes) {
   return notes.filter((n) => n.pinned && !n.done).sort((a, b) => b.updated_at - a.updated_at);
 }
 
+/** Sort for a category's notes list: open before done, pinned first, dated by due date, then newest. */
 export function compareNotes(a, b, today = todayKey()) {
   if (a.done !== b.done) return a.done - b.done;
   if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;

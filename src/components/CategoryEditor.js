@@ -39,11 +39,13 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
   }, [visible, category, parentId, categories]);
 
   const parentCat = categories.find((c) => c.id === parent);
-  const budgetInvalid = budget.trim() !== '' && !parseAmount(budget);
+  // empty or 0 means no budget
+  const noBudget = budget.trim() === '' || /^0*([.,]0*)?$/.test(budget.trim());
+  const budgetInvalid = !noBudget && !parseAmount(budget);
 
   const save = async () => {
     if (!name.trim() || budgetInvalid) return;
-    const budgetCents = parseAmount(budget);
+    const budgetCents = noBudget ? null : parseAmount(budget);
     if (category) await updateCategory(category.id, { name, emoji, color, parentId: parent, budgetCents });
     else {
       const id = await addCategory({ parentId: parent, name, emoji, color, budgetCents });
@@ -147,7 +149,7 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
           keyboardType="decimal-pad"
           placeholder="No budget"
         />
-        <Text style={styles.muted}>{budgetInvalid ? 'Enter an amount, or leave it empty.' : 'Covers everything inside this space. You’re told when a month goes over.'}</Text>
+        <Text style={styles.muted}>{budgetInvalid ? 'Enter an amount, or leave it empty (or 0) for no budget.' : 'Covers everything inside this space. You’re told when a month goes over.'}</Text>
         <CategoryField label="Inside" value={parent} emptyLabel="Top level" onPress={() => setMoving(true)} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
           {category ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}

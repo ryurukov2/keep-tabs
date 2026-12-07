@@ -30,7 +30,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). In **Merchant rules** you can search shops, move one to another category, switch it between auto / suggest / always ask, or forget it.
 - **Photos on notes**: take or pick photos (insurance policy, receipt, a part's label); they're copied into the app so they survive gallery clean-ups.
 - **Search** across categories, notes (title, text, links) and expenses (shop, note).
-- **Export and restore**: expenses as CSV, or a full JSON backup, through the share sheet. **Restore from backup** checks the file and replaces everything with it (photos from another phone show as missing).
+- **Export and restore**: expenses as CSV, or a full JSON backup, through the share sheet. **Restore from backup** checks the file and replaces what it contains (an older backup leaves newer things like recurring expenses alone). Photo files are never deleted by a restore; photos from another phone show as missing.
 - **First-launch intro**: three short cards (spaces, notes and dates, Revolut capture), shown once on a fresh install and skippable.
 - **Private**: everything stays on the phone. No account, no server, no analytics.
 
@@ -52,7 +52,7 @@ Capture uses Android's notification listener (`modules/payment-listener`, a smal
 App.js                     app shell: tabs, back button, navigation, editor sheets
 index.js                   entry point; registers the notification button task
 src/db.js                  SQLite schema, migrations, starter categories
-src/repo.js                all queries (categories, expenses, notes, inbox, rules, search)
+src/repo.js                all queries (categories, budgets, expenses, recurring, notes, inbox, rules, search, backup/restore)
 src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/budget.js              monthly budgets against rolled-up totals
@@ -65,8 +65,8 @@ src/capture/               payment parsing, merchant memory, capture flow
 src/reminders.js           notifications (date reminders, "which category?")
 src/actions.js             notification button handling
 src/export.js              CSV and JSON backup, picking a backup to restore
-src/backup.js              checking a backup before it replaces everything
-src/photos.js              note photos (picker, app-private copies, cleanup)
+src/backup.js              checking a backup and merging it with tables it doesn't contain
+src/photos.js              note photos (picker, app-private copies, deleting only removed ones)
 src/components/            editors (expense, note, category), pickers, list rows
 src/screens/               Home (hub), space pages, Upcoming, Inbox, Search, Settings, Rules, Recurring
 modules/payment-listener/  Android notification listener -> headless JS task (index.js)
@@ -77,7 +77,7 @@ test/                      unit tests for the pure logic (node --test)
 
 ```bash
 npm install
-npm test                 # unit tests (tree, money, dates, notes, parser, merchant rules)
+npm test                 # unit tests (tree, money, dates, notes, parser, merchant rules, backup, recurring, budgets)
 npx expo start           # dev server (needs a development build: SQLite and notifications are native)
 ```
 
