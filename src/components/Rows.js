@@ -3,6 +3,7 @@ import { fmtMoney } from '../money.js';
 import { fmtDay, fmtRelative, todayKey } from '../dates.js';
 import { nextDue, repeatLabel, urgency } from '../notes.js';
 import { pathLabel } from '../tree.js';
+import { progressLabel } from '../checklist.js';
 import { parsePhotos, setNoteDone } from '../repo';
 import { useData } from '../state';
 import { COLORS, Icon, Row, styles, tap, Tile } from '../ui';
@@ -45,7 +46,9 @@ export function NoteRow({ note: n, onPress, showCategory }) {
     right = fmtMoney(n.price_cents);
   }
 
+  const progress = progressLabel(n.checklist);
   const subtitle = [
+    progress ? `☑ ${progress}` : '',
     n.type === 'dated' && !due && !n.done ? 'No date yet, tap to set it' : '',
     due ? `${fmtDay(due)}${n.repeat_months ? ` · ${repeatLabel(n.repeat_months)}` : ''}` : '',
     n.type === 'wish' && n.priority ? ['', 'Want', 'Need'][n.priority] : '',

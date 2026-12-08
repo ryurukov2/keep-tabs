@@ -3,8 +3,10 @@ import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { centsToInput, parseAmount } from '../money.js';
 import { NOTE_TYPES, parseRemindDays, renewedDue } from '../notes.js';
 import { fmtDay } from '../dates.js';
-import { addExpense, deleteNote, parsePhotos, saveNote } from '../repo';
+import { addExpense, deleteNote, parsePhotos, saveNote, setNoteChecklist } from '../repo';
 import { PhotoStrip } from './PhotoStrip';
+import { Checklist } from './Checklist';
+import { parseChecklist } from '../checklist.js';
 import { useData } from '../state';
 import { Btn, COLORS, Field, Icon, Pills, Sheet, styles, tint } from '../ui';
 import { CategoryField } from './CategoryField';
@@ -33,6 +35,7 @@ const blank = (type, categoryId) => ({
   priority: 0,
   photos: [],
   pinned: 0,
+  checklist: [],
 });
 
 /** Add or edit a note of any type (dated reminder, to-do, wishlist item, plain note). */
@@ -45,7 +48,7 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
   useEffect(() => {
     if (!visible) return;
     const start = note ?? blank(defaultType, defaultCategoryId);
-    setN({ ...start, photos: parsePhotos(start.photos) });
+    setN({ ...start, photos: parsePhotos(start.photos), checklist: parseChecklist(start.checklist) });
     setPrice(centsToInput(start.price_cents));
   }, [visible, note, defaultType, defaultCategoryId]);
 
@@ -162,6 +165,15 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
           onChangeText={(body) => set({ body })}
           multiline
           style={[styles.input, { minHeight: 80, textAlignVertical: 'top' }]}
+        />
+
+        <Checklist
+          items={n.checklist}
+          onChange={(checklist) => {
+            set({ checklist });
+            // ticks on a saved note count right away, even if the sheet is closed without Save
+            if (note?.id) setNoteChecklist(note.id, checklist).then(() => changed()).catch(() => {});
+          }}
         />
 
         <PhotoStrip photos={n.photos} onChange={(photos) => set({ photos })} />

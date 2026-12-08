@@ -23,6 +23,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
   - **To-dos** with a checkbox.
   - **Wishlist**: upgrades and items to buy, with a link, price and priority. **Bought** turns it into an expense.
   - **Plain notes**: tyre sizes, part numbers, VIN, contacts.
+- **Checklists in notes**: any note can hold a checklist (packing list, service items); tick, add, reorder or remove items in the editor, and the note row shows progress like *3/7*.
 - **Pinned notes**: pin the ones you look up often (tyre size, VIN, door code); they come first in their space and sit in a strip on Home.
 - **Suggested notes for new spaces**: name a new space "BMW", "Apartment" or "Dog" and it offers the usual notes (insurance, inspection, vignette, oil change, tyre size...) to tick and add in one tap. Dates are filled in later.
 - **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
@@ -57,6 +58,7 @@ src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/budget.js              monthly budgets against rolled-up totals
 src/notes.js               note kinds, due dates, renewals, reminder dates
+src/checklist.js           checklist items inside notes (parse, edit, progress)
 src/templates.js           suggested notes for new spaces (car, motorcycle, home, pet)
 src/intro.js               first-launch intro cards and the fresh-install check
 src/recurring.js           recurring expense dates (catch-up without month-end drift)

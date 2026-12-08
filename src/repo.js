@@ -1,4 +1,5 @@
 import { getDb } from './db';
+import { serializeChecklist } from './checklist.js';
 import { monthEnd, monthStart, todayKey, yearStart } from './dates.js';
 import { descendantIds, rollUp } from './tree.js';
 import { merchantKey } from './capture/merchants.js';
@@ -334,6 +335,7 @@ export async function saveNote(note) {
     priority: note.priority ?? 0,
     photos: JSON.stringify(note.photos ?? []),
     pinned: note.pinned ? 1 : 0,
+    checklist: serializeChecklist(note.checklist),
     updated_at: now(),
   };
   const cols = Object.keys(fields);
@@ -354,6 +356,12 @@ export async function saveNote(note) {
     now(),
   );
   return r.lastInsertRowId;
+}
+
+/** Saves just a note's checklist (ticking an item without opening the full editor flow). */
+export async function setNoteChecklist(id, list) {
+  const db = await getDb();
+  await db.runAsync('UPDATE notes SET checklist = ?, updated_at = ? WHERE id = ?', serializeChecklist(list), now(), id);
 }
 
 export async function setNoteDone(id, done) {
