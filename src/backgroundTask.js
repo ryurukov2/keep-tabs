@@ -9,8 +9,10 @@ import { handleNotificationResponse } from './actions';
 const TASK = 'keep-tabs-notification-action';
 
 TaskManager.defineTask(TASK, async ({ data, error }) => {
-  if (error || !data || !('actionIdentifier' in data)) return;
+  if (error) console.warn('[keep-tabs] notification task error', error?.message ?? String(error));
+  if (!data) return;
+  // Android passes the raw response here: content.dataString instead of content.data (see notificationPayload.js)
   await handleNotificationResponse(data);
 });
 
-Notifications.registerTaskAsync(TASK).catch(() => {});
+Notifications.registerTaskAsync(TASK).catch((e) => console.warn('[keep-tabs] registerTaskAsync failed', e?.message ?? String(e)));
