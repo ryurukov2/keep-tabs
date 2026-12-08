@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { centsToInput, parseAmount } from '../money.js';
-import { NOTE_TYPES, parseRemindDays, renewedDue } from '../notes.js';
+import { NOTE_TYPES, parseRemindDays, remindLabel, remindOptions, renewedDue, toggleRemindDay } from '../notes.js';
 import { fmtDay } from '../dates.js';
 import { addExpense, deleteNote, parsePhotos, saveNote, setNoteChecklist } from '../repo';
 import { PhotoStrip } from './PhotoStrip';
 import { Checklist } from './Checklist';
 import { parseChecklist } from '../checklist.js';
 import { useData } from '../state';
-import { Btn, COLORS, Field, Icon, Pills, Sheet, styles, tint } from '../ui';
+import { Btn, COLORS, Field, Icon, Pills, Sheet, styles, tap, tint } from '../ui';
 import { CategoryField } from './CategoryField';
 import { CategoryPicker } from './CategoryPicker';
 import { DateField } from './DateField';
@@ -123,16 +123,28 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
             <DateField label="Date" value={n.due_date} onChange={(due_date) => set({ due_date })} quick="future" />
             <Text style={styles.label}>Repeats</Text>
             <Pills value={n.repeat_months} onChange={(repeat_months) => set({ repeat_months })} options={REPEATS} />
-            <Field
-              label="Remind me (days before, comma separated)"
-              value={n.remind_days}
-              onChangeText={(remind_days) => set({ remind_days })}
-              keyboardType="numbers-and-punctuation"
-            />
+            <Text style={styles.label}>Remind me</Text>
+            <View style={styles.pills}>
+              {remindOptions(n.remind_days).map((d) => {
+                const on = parseRemindDays(n.remind_days).includes(d);
+                return (
+                  <Pressable
+                    key={d}
+                    onPress={() => {
+                      tap();
+                      set({ remind_days: toggleRemindDay(n.remind_days, d) });
+                    }}
+                    style={[styles.pill, on && styles.pillOn]}
+                  >
+                    <Text style={[styles.pillText, on && { color: COLORS.bg }]}>{remindLabel(d)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
             <Text style={styles.muted}>
               {parseRemindDays(n.remind_days).length
-                ? `Notifications ${parseRemindDays(n.remind_days).map((d) => (d === 0 ? 'on the day' : `${d}d before`)).join(', ')}, at 9:00.`
-                : 'No reminders.'}
+                ? `Pick one or more. Notifications at 9:00: ${parseRemindDays(n.remind_days).map((d) => remindLabel(d).toLowerCase()).join(', ')}.`
+                : 'No reminders for this date.'}
             </Text>
           </>
         ) : null}

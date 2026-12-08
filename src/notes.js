@@ -15,9 +15,31 @@ export const NOTE_TYPES = {
 export function parseRemindDays(text) {
   return [...new Set(String(text ?? '')
     .split(/[,\s]+/)
+    .filter(Boolean) // '' would read as 0 (on the day)
     .map(Number)
     .filter((n) => Number.isInteger(n) && n >= 0 && n <= 365))]
     .sort((a, b) => b - a);
+}
+
+/** Lead times offered in the editor (days before the due date). */
+export const REMIND_PRESETS = [0, 1, 3, 7, 14, 30];
+
+/** 0 -> 'On the day', 1 -> '1 day before', 7 -> '7 days before'. */
+export function remindLabel(days) {
+  if (days === 0) return 'On the day';
+  return `${days} day${days === 1 ? '' : 's'} before`;
+}
+
+/** Turns one lead time on or off in a remind_days string: ('14,2', 7) -> '14,7,2'. */
+export function toggleRemindDay(text, days) {
+  const list = parseRemindDays(text);
+  const next = list.includes(days) ? list.filter((d) => d !== days) : [...list, days];
+  return parseRemindDays(next.join(',')).join(',');
+}
+
+/** Chips to show: the presets plus any custom value a note already has (e.g. the old default 2). */
+export function remindOptions(text) {
+  return [...new Set([...REMIND_PRESETS, ...parseRemindDays(text)])].sort((a, b) => a - b);
 }
 
 /**

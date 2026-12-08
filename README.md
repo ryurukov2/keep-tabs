@@ -19,7 +19,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Quick expense entry**: amount, category (searchable by full path, e.g. "golf fuel"), date, shop and note. The **+** button preselects the category you're looking at.
 - **Recurring expenses**: rent, subscriptions, insurance. Set **Repeats** to monthly or yearly when adding an expense; due ones are added on launch (missed months are caught up, the 31st stays the month's last day). See or stop them in **Settings › Recurring expenses**.
 - **Notes in every category**, four kinds:
-  - **Dates**: insurance expiry, inspection, vignette, oil change. Countdown, colour-coded when it's close or overdue, and notifications before the date (e.g. 14 and 2 days before, at 9:00). Repeating dates (yearly, every 6 months...) stay overdue until you tap **Renewed**, which moves them to the next date.
+  - **Dates**: insurance expiry, inspection, vignette, oil change. Countdown, colour-coded when it's close or overdue, and notifications before the date at 9:00; pick per note under **Remind me** (on the day, 1, 3, 7, 14 or 30 days before, any combination; new dates default to 14 and 2 days before). Repeating dates (yearly, every 6 months...) stay overdue until you tap **Renewed**, which moves them to the next date.
   - **To-dos** with a checkbox.
   - **Wishlist**: upgrades and items to buy, with a link, price and priority. **Bought** turns it into an expense.
   - **Plain notes**: tyre sizes, part numbers, VIN, contacts.

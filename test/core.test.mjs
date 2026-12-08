@@ -129,3 +129,17 @@ test('intro only on a fresh install', async () => {
   assert.equal(isFreshInstall({ categories: [...seed, { id: 9, parent_id: 1, name: 'BMW' }], expenses: 0, notes: 0, inbox: 0 }), false);
   assert.equal(isFreshInstall({ categories: seed, expenses: 1, notes: 0, inbox: 0 }), false);
 });
+
+test('reminder lead times', async () => {
+  const { toggleRemindDay, remindOptions, remindLabel } = await import('../src/notes.js');
+  assert.equal(toggleRemindDay('14,2', 7), '14,7,2');
+  assert.equal(toggleRemindDay('14,2', 2), '14');
+  assert.equal(toggleRemindDay('', 0), '0');
+  assert.deepEqual(remindOptions('14,2'), [0, 1, 2, 3, 7, 14, 30]);
+  assert.equal(remindLabel(0), 'On the day');
+  assert.equal(remindLabel(1), '1 day before');
+  const note = { type: 'dated', done: 0, due_date: '2027-01-31', remind_days: toggleRemindDay('30', 0) };
+  assert.deepEqual(reminderDates(note, '2026-12-01').map((r) => r.date), ['2027-01-01', '2027-01-31']);
+  assert.deepEqual(reminderDates(note, '2027-01-02').map((r) => r.date), ['2027-01-31']);
+  assert.deepEqual(reminderDates({ ...note, remind_days: '' }, '2026-12-01'), []);
+});
