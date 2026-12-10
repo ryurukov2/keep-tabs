@@ -45,7 +45,7 @@ export function HomeScreen() {
   const nextDate = useMemo(() => upcomingNotes(notes).sort(compareUpcoming).find((n) => urgency(n, today) === 'later'), [notes, today]);
 
   const kids = useMemo(() => childrenMap(categories), [categories]);
-  const spaces = kids.get(null) ?? [];
+  const spaces = (kids.get(null) ?? []).filter((c) => !c.archived);
   const monthTotal = totals?.monthTotal ?? 0;
   const lastMonth = series.length > 1 ? series[series.length - 2].total : 0;
   const over = useMemo(() => overBudget(categories, totals?.month), [categories, totals]);

@@ -4,7 +4,7 @@ import { centsToInput, parseAmount } from '../money.js';
 import { canMove, descendantIds, pathLabel } from '../tree.js';
 import { templateFor } from '../templates.js';
 import { NOTE_TYPES } from '../notes.js';
-import { addCategory, deleteCategory, saveNote, updateCategory } from '../repo';
+import { addCategory, deleteCategory, saveNote, setCategoryArchived, updateCategory } from '../repo';
 import { useData } from '../state';
 import { Btn, COLORS, Field, Icon, PALETTE, Sheet, styles, tap, tint } from '../ui';
 import { CategoryField } from './CategoryField';
@@ -75,6 +75,12 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
       await saveNote({ ...suggest.template.notes[i], category_id: suggest.categoryId });
     }
     changed({ notes: true });
+    onClose();
+  };
+
+  const toggleArchived = async () => {
+    await setCategoryArchived(category.id, !category.archived);
+    changed();
     onClose();
   };
 
@@ -152,6 +158,7 @@ export function CategoryEditor({ visible, category, parentId = null, onClose, on
         <Text style={styles.muted}>{budgetInvalid ? 'Enter an amount, or leave it empty (or 0) for no budget.' : 'Covers everything inside this space. You’re told when a month goes over.'}</Text>
         <CategoryField label="Inside" value={parent} emptyLabel="Top level" onPress={() => setMoving(true)} />
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+          {category ? <Btn label={category.archived ? 'Unarchive' : 'Archive'} onPress={toggleArchived} /> : null}
           {category ? <Btn label="Delete" color={tint(COLORS.red)} textColor={COLORS.red} onPress={remove} /> : null}
           <Btn label="Save" color={COLORS.blue} flex disabled={!name.trim() || budgetInvalid} onPress={save} />
         </View>

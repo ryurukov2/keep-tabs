@@ -10,6 +10,7 @@ import { CategoryEditor } from './src/components/CategoryEditor';
 import { ExpenseEditor } from './src/components/ExpenseEditor';
 import { Intro } from './src/components/Intro';
 import { NoteEditor } from './src/components/NoteEditor';
+import { ArchivedScreen } from './src/screens/ArchivedScreen';
 import { CategoryScreen } from './src/screens/CategoryScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { InboxScreen } from './src/screens/InboxScreen';
@@ -64,6 +65,8 @@ function Screen({ route }) {
       return <RulesScreen />;
     case 'recurring':
       return <RecurringScreen />;
+    case 'archived':
+      return <ArchivedScreen />;
     default:
       return null;
   }

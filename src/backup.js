@@ -7,7 +7,7 @@ import { serializeChecklist } from './checklist.js';
  */
 
 export const BACKUP_COLUMNS = {
-  categories: ['id', 'parent_id', 'name', 'emoji', 'color', 'sort', 'created_at', 'budget_cents'],
+  categories: ['id', 'parent_id', 'name', 'emoji', 'color', 'sort', 'created_at', 'budget_cents', 'archived'],
   expenses: ['id', 'category_id', 'amount_cents', 'currency', 'date', 'note', 'merchant', 'source', 'created_at'],
   notes: ['id', 'category_id', 'type', 'title', 'body', 'due_date', 'repeat_months', 'remind_days', 'done', 'url', 'price_cents', 'priority', 'photos', 'created_at', 'updated_at', 'pinned', 'checklist'],
   inbox: ['id', 'raw_text', 'amount_cents', 'currency', 'merchant', 'posted_at', 'status', 'expense_id'],
@@ -19,7 +19,7 @@ const isId = (v) => Number.isInteger(v) && v > 0;
 const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 // whole numbers only (ids, cents, flags, counts); anything else means the file is damaged
-const INTEGER = new Set(['id', 'parent_id', 'sort', 'created_at', 'budget_cents', 'category_id', 'amount_cents', 'repeat_months', 'done', 'price_cents', 'priority', 'updated_at', 'pinned', 'posted_at', 'expense_id', 'every_months', 'count']);
+const INTEGER = new Set(['id', 'archived', 'parent_id', 'sort', 'created_at', 'budget_cents', 'category_id', 'amount_cents', 'repeat_months', 'done', 'price_cents', 'priority', 'updated_at', 'pinned', 'posted_at', 'expense_id', 'every_months', 'count']);
 
 const TABLE_WORDS = { categories: 'space', expenses: 'expense', notes: 'note', inbox: 'captured payment', merchant_rules: 'shop rule', recurring: 'recurring expense' };
 

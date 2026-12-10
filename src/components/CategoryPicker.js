@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { childrenMap, flatten, pathOf } from '../tree.js';
+import { archivedIds, childrenMap, flatten, pathOf } from '../tree.js';
 import { useData } from '../state';
 import { COLORS, Icon, SearchBar, Sheet, styles, tap, Tile } from '../ui';
 
@@ -25,7 +25,8 @@ export function CategoryPicker({ visible, title = 'Choose a category', onPick, o
 
   const kids = useMemo(() => childrenMap(categories), [categories]);
   const hidden = useMemo(() => {
-    const out = new Set();
+    // archived spaces (and what's inside them) can't be picked
+    const out = archivedIds(categories);
     if (exclude == null) return out;
     for (const f of flatten(categories)) {
       if (f.category.id === exclude || out.has(f.category.parent_id)) out.add(f.category.id);

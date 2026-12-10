@@ -54,7 +54,8 @@ export function CategoryScreen({ id }) {
   }, [id, rev, isRoot, isNone]);
 
   const kidsMap = useMemo(() => childrenMap(categories), [categories]);
-  const kids = kidsMap.get(isRoot ? null : id) ?? [];
+  const kids = (kidsMap.get(isRoot ? null : id) ?? []).filter((c) => !c.archived || cat?.archived);
+  const archivedCount = categories.filter((c) => c.archived).length;
   const path = cat ? pathOf(categories, id) : [];
   const color = cat?.color ?? COLORS.blue;
   const total = isRoot ? totals?.[`${range}Total`] : isNone ? totals?.[`${range}Uncategorised`] : totals?.[range].get(id);
@@ -69,6 +70,7 @@ export function CategoryScreen({ id }) {
         <IconBtn name="chevron-back" onPress={nav.back} />
         <View style={{ flex: 1 }} />
         {isRoot ? <IconBtn name="search" onPress={() => nav.push({ name: 'search' })} /> : null}
+        {cat?.archived ? <Chip label="Archived" color={COLORS.amber} /> : null}
         {cat ? <IconBtn name="ellipsis-horizontal" onPress={() => nav.editCategory(cat)} /> : null}
       </View>
 
@@ -130,6 +132,9 @@ export function CategoryScreen({ id }) {
                 <Text style={[styles.muted, { textAlign: 'center' }]}>{isRoot ? 'New space' : `Add inside\n${cat?.name ?? ''}`}</Text>
               </Pressable>
             </ScrollView>
+            {isRoot && archivedCount ? (
+              <Row left={{ icon: 'archive-outline' }} title="Archived spaces" subtitle="Hidden from Home and pickers" right={String(archivedCount)} chevron onPress={() => nav.push({ name: 'archived' })} />
+            ) : null}
             {isRoot && totals?.allUncategorised ? (
               <Row left={{ icon: 'help-outline' }} title="Uncategorised expenses" right={fmtMoney(totals.monthUncategorised ?? 0, settings.currency)} chevron onPress={() => nav.openCategory(null)} />
             ) : null}

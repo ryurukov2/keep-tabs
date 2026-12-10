@@ -14,6 +14,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 ## Features
 
 - **Nested categories, any depth**: *Car › Golf 6 › Fuel*, or just *Tools* with nothing inside. Add, rename, recolour, move (with everything inside) and delete. Nothing forces a sub-category: expenses and notes can go at any level.
+- **Archive spaces**: archive a space you no longer use (a sold car) from its ⋯ menu. It disappears from Home and the category pickers but stays in totals and search with all its expenses and notes; **Spaces › Archived spaces** lists them to open or unarchive.
 - **Roll-up totals**: each category shows its own expenses plus everything below it, for this month, this year or all time, with a 6-month bar chart.
 - **Monthly budgets**: give a space a monthly amount (it covers everything inside it). Its page and Home card show a progress bar, and Home's *Needs attention* says when a space goes over.
 - **Quick expense entry**: amount, category (searchable by full path, e.g. "golf fuel"), date, shop and note. The **+** button preselects the category you're looking at.

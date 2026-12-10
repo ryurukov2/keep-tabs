@@ -4,6 +4,17 @@
  */
 
 /** Map of parent id (null for top level) -> sorted children. */
+/** Ids of archived categories and everything inside them (hidden from Home and pickers). */
+export function archivedIds(categories) {
+  const out = new Set();
+  for (const c of categories) {
+    if (!c.archived) continue;
+    out.add(c.id);
+    for (const d of descendantIds(categories, c.id)) out.add(d);
+  }
+  return out;
+}
+
 export function childrenMap(categories) {
   const map = new Map();
   for (const c of categories) {

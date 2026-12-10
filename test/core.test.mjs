@@ -143,3 +143,10 @@ test('reminder lead times', async () => {
   assert.deepEqual(reminderDates(note, '2027-01-02').map((r) => r.date), ['2027-01-31']);
   assert.deepEqual(reminderDates({ ...note, remind_days: '' }, '2026-12-01'), []);
 });
+
+test('archivedIds covers the subtree', async () => {
+  const { archivedIds } = await import('../src/tree.js');
+  const withFlag = cats.map((c) => (c.id === 2 ? { ...c, archived: 1 } : c));
+  assert.deepEqual([...archivedIds(withFlag)].sort(), [2, 3]);
+  assert.equal(archivedIds(cats).size, 0);
+});

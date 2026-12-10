@@ -70,6 +70,12 @@ export async function updateCategory(id, { name, emoji, color, parentId, budgetC
   );
 }
 
+/** Archives or brings back a space; its expenses, notes and totals are untouched. */
+export async function setCategoryArchived(id, archived) {
+  const db = await getDb();
+  await db.runAsync('UPDATE categories SET archived = ? WHERE id = ?', archived ? 1 : 0, id);
+}
+
 /**
  * Deletes a category with everything below it. Expenses are kept and moved to the
  * parent (or left uncategorised), so totals don't silently disappear.

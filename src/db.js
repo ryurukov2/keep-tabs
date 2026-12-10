@@ -93,6 +93,8 @@ const MIGRATIONS = [
   `ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0;`,
   // v6: checklist items inside a note (JSON array of { text, done })
   `ALTER TABLE notes ADD COLUMN checklist TEXT NOT NULL DEFAULT '[]';`,
+  // v7: archived spaces are hidden from Home and pickers but keep their data and totals
+  `ALTER TABLE categories ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 let dbPromise = null;
