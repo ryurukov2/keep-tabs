@@ -25,24 +25,27 @@ export function merchantKey(name) {
  * What to do with a captured payment given the saved rules.
  * rules: Map/object merchant_key -> { category_id, mode: 'auto' | 'suggest' | 'ask' }
  * Returns { action: 'auto', categoryId } | { action: 'suggest', categoryId } | { action: 'ask' }.
+ * A rule pointing at an archived space (`archived`: Set of ids) asks instead; the rule is kept,
+ * so unarchiving the space brings it back.
  */
-export function decide(rules, merchant) {
+export function decide(rules, merchant, archived = new Set()) {
   const key = merchantKey(merchant);
   const rule = key ? (rules instanceof Map ? rules.get(key) : rules[key]) : null;
-  if (!rule || rule.mode === 'ask') return { action: 'ask', key };
+  if (!rule || rule.mode === 'ask' || archived.has(rule.category_id)) return { action: 'ask', key };
   return { action: rule.mode === 'auto' ? 'auto' : 'suggest', categoryId: rule.category_id, key };
 }
 
 /**
  * Ranks categories to offer as quick buttons for a payment: the merchant's own rule first,
  * then the most used categories. `usage` is [{ category_id, n }] sorted by n desc.
+ * Archived spaces (`archived`: Set of ids) are never offered.
  */
-export function suggestions(decision, usage, limit = 4) {
+export function suggestions(decision, usage, limit = 4, archived = new Set()) {
   const ids = [];
-  if (decision.categoryId != null) ids.push(decision.categoryId);
+  if (decision.categoryId != null && !archived.has(decision.categoryId)) ids.push(decision.categoryId);
   for (const u of usage) {
     if (ids.length >= limit) break;
-    if (u.category_id != null && !ids.includes(u.category_id)) ids.push(u.category_id);
+    if (u.category_id != null && !archived.has(u.category_id) && !ids.includes(u.category_id)) ids.push(u.category_id);
   }
   return ids;
 }

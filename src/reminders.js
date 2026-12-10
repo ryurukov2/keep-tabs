@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { fmtMoney } from './money.js';
 import { fmtDay, monthEnd, toKey, todayKey } from './dates.js';
 import { reminderDates } from './notes.js';
-import { pathLabel } from './tree.js';
+import { archivedIds, pathLabel } from './tree.js';
 import { listCategories, listNotes, rangeTotals } from './repo';
 import { nextSummaryAt, summaryMonths, summaryText, topSpaces } from './summary.js';
 
@@ -120,8 +120,10 @@ export async function notifyNeedsCategory(inboxId, payment, categoryIds) {
   if (Platform.OS === 'web') return;
   const cats = await listCategories();
   const byId = new Map(cats.map((c) => [c.id, c]));
+  const archived = archivedIds(cats);
   // Android shows at most 3 buttons: two categories + "Later"
   const buttons = categoryIds
+    .filter((id) => !archived.has(id)) // backstop: archived spaces are never offered
     .slice(0, 2)
     .map((id) => byId.get(id))
     .filter(Boolean)

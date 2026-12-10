@@ -23,3 +23,13 @@ test('suggestions put the rule first and skip duplicates', () => {
   assert.deepEqual(suggestions({ categoryId: 3 }, usage), [3, 5, 7, 8]);
   assert.deepEqual(suggestions({}, usage, 2), [5, 3]);
 });
+
+test('archived spaces are skipped', () => {
+  const rules = new Map([['shell', { category_id: 3, mode: 'auto' }], ['lidl', { category_id: 4, mode: 'suggest' }]]);
+  const archived = new Set([3, 4]);
+  assert.deepEqual(decide(rules, 'Shell', archived), { action: 'ask', key: 'shell' });
+  assert.equal(decide(rules, 'Lidl', archived).action, 'ask');
+  assert.equal(rules.get('shell').category_id, 3);
+  const usage = [{ category_id: 3, n: 9 }, { category_id: 5, n: 4 }, { category_id: 7, n: 2 }];
+  assert.deepEqual(suggestions({ categoryId: 4 }, usage, 3, archived), [5, 7]);
+});

@@ -1,4 +1,5 @@
-import { addInboxItem, categoryUsage, fileInboxItem, merchantRulesMap } from '../repo';
+import { addInboxItem, categoryUsage, fileInboxItem, listCategories, merchantRulesMap } from '../repo';
+import { archivedIds } from '../tree.js';
 import { decide, suggestions } from './merchants.js';
 import { parsePayment, SOURCE_APPS } from './parse.js';
 import { notifyFiled, notifyNeedsCategory } from '../reminders';
@@ -26,14 +27,15 @@ export async function handleNotification({ app, title, text, bigText, postedAt }
   });
   if (id == null) return { status: 'duplicate' };
 
-  const decision = decide(await merchantRulesMap(), payment.merchant);
+  const archived = archivedIds(await listCategories());
+  const decision = decide(await merchantRulesMap(), payment.merchant, archived);
   if (decision.action === 'auto') {
     await fileInboxItem(id, decision.categoryId, { remember: false });
     await notifyFiled(payment, decision.categoryId);
     return { status: 'filed', categoryId: decision.categoryId, payment };
   }
 
-  const picks = suggestions(decision, await categoryUsage(), 3);
+  const picks = suggestions(decision, await categoryUsage(), 3, archived);
   await notifyNeedsCategory(id, payment, picks);
   return { status: 'inbox', id, payment, picks };
 }
