@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { todayKey } from './dates.js';
 import { applyRecurring, inboxCount, listCategories, noteCounts, totals } from './repo';
-import { rescheduleNoteReminders } from './reminders';
+import { rescheduleMonthlySummary, rescheduleNoteReminders } from './reminders';
 import { cleanupPhotos } from './photos';
 
 /*
@@ -14,6 +14,7 @@ import { cleanupPhotos } from './photos';
 export const DEFAULT_SETTINGS = {
   currency: 'EUR',
   knownMerchant: 'auto', // 'auto' files known merchants silently, 'suggest' still asks
+  monthlySummary: true, // notification on the 1st with last month's spending
 };
 
 const SETTINGS_KEY = 'settings';
@@ -44,6 +45,13 @@ async function addDueRecurring() {
   }
 }
 
+/** Re-plans the monthly summary notification from the current settings and data. */
+export function refreshMonthlySummary() {
+  return loadSettings()
+    .then(rescheduleMonthlySummary)
+    .catch(() => {});
+}
+
 const DataContext = createContext(null);
 export const useData = () => useContext(DataContext);
 
@@ -63,6 +71,7 @@ export function DataProvider({ children }) {
 
   const changed = useCallback(({ notes } = {}) => {
     setRev((r) => r + 1);
+    refreshMonthlySummary();
     if (notes) {
       rescheduleNoteReminders().catch(() => {});
       cleanupPhotos().catch(() => {});
@@ -73,6 +82,7 @@ export function DataProvider({ children }) {
     const next = { ...(await loadSettings()), ...patch };
     await saveSettings(next);
     setRev((r) => r + 1);
+    refreshMonthlySummary();
   }, []);
 
   return <DataContext.Provider value={{ ...state, rev, changed, updateSettings }}>{children}</DataContext.Provider>;

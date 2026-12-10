@@ -26,6 +26,7 @@ Keep Tabs puts both into one tree of categories that's as deep or as flat as I w
 - **Checklists in notes**: any note can hold a checklist (packing list, service items); tick, add, reorder or remove items in the editor, and the note row shows progress like *3/7*.
 - **Pinned notes**: pin the ones you look up often (tyre size, VIN, door code); they come first in their space and sit in a strip on Home.
 - **Suggested notes for new spaces**: name a new space "BMW", "Apartment" or "Dog" and it offers the usual notes (insurance, inspection, vignette, oil change, tyre size...) to tick and add in one tap. Dates are filled in later.
+- **Monthly summary**: on the 1st at 9:00 a notification shows last month's total, the top 3 spaces and the change from the month before; tapping it opens Home. Switch it off in **Settings › Monthly summary**.
 - **Upcoming**: every date across all categories in one list, plus open to-dos and the wishlist.
 - **Payment capture (Revolut)**: a bank notification like "€12.40 at Shell" is parsed into amount, currency and shop, lands in an **Inbox**, and a notification asks *which category?* with quick-pick buttons that work without opening the app.
 - **Merchant memory**: once a shop has a category, its next payments are filed automatically (or only suggested, if you prefer). In **Merchant rules** you can search shops, move one to another category, switch it between auto / suggest / always ask, or forget it.
@@ -57,6 +58,7 @@ src/repo.js                all queries (categories, budgets, expenses, recurring
 src/state.js               shared data context and settings
 src/tree.js                category tree helpers (paths, roll-up totals, moves)
 src/budget.js              monthly budgets against rolled-up totals
+src/summary.js             monthly summary notification text
 src/notes.js               note kinds, due dates, renewals, reminder dates
 src/checklist.js           checklist items inside notes (parse, edit, progress)
 src/templates.js           suggested notes for new spaces (car, motorcycle, home, pet)

@@ -26,8 +26,10 @@ export async function handleNotificationResponse(raw) {
   console.warn('[keep-tabs] notification action', r.action, 'inbox', inboxId);
   try {
     let result;
-    if (inboxId == null) result = act.type === 'open' ? { noteId: r.data.noteId } : false;
-    else if (act.type === 'file') {
+    if (inboxId == null) {
+      if (act.type !== 'open') result = false;
+      else result = r.data.summary ? { summary: true } : { noteId: r.data.noteId };
+    } else if (act.type === 'file') {
       const { knownMerchant } = await loadSettings();
       await fileInboxItem(inboxId, act.categoryId, { remember: true, mode: knownMerchant });
       await clearInboxNotification(inboxId);

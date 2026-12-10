@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { handleNotificationResponse } from './src/actions';
 import { rescheduleNoteReminders, setupNotifications } from './src/reminders';
-import { DataProvider, useData } from './src/state';
+import { DataProvider, refreshMonthlySummary, useData } from './src/state';
 import { NavContext } from './src/nav';
 import { CategoryEditor } from './src/components/CategoryEditor';
 import { ExpenseEditor } from './src/components/ExpenseEditor';
@@ -127,6 +127,7 @@ function Shell() {
   useEffect(() => {
     setupNotifications()
       .then(rescheduleNoteReminders)
+      .then(refreshMonthlySummary)
       .catch(() => {});
   }, []);
 
@@ -138,6 +139,7 @@ function Shell() {
       changed();
       if (r?.inboxId) nav.tab('inbox', { name: 'inbox', focusId: r.inboxId });
       else if (r?.noteId) nav.tab('upcoming');
+      else if (r?.summary) nav.tab('home');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response, ready]);

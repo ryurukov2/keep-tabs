@@ -1,10 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { fmtMoney } from './money.js';
-import { fmtDay, todayKey } from './dates.js';
+import { fmtDay, monthEnd, toKey, todayKey } from './dates.js';
 import { reminderDates } from './notes.js';
 import { pathLabel } from './tree.js';
-import { listCategories, listNotes } from './repo';
+import { listCategories, listNotes, rangeTotals } from './repo';
+import { nextSummaryAt, summaryMonths, summaryText, topSpaces } from './summary.js';
 
 /*
  * Two kinds of notifications:
@@ -81,6 +82,34 @@ export async function rescheduleNoteReminders() {
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, channelId: REMINDER_CHANNEL },
     });
   }
+}
+
+const SUMMARY_ID = 'monthly-summary';
+
+/**
+ * Plans the next monthly summary (1st of the month, 9:00) with last month's numbers as they
+ * are now. Re-planned on app open and after changes, so the text stays current; expenses
+ * added after the app was last used aren't in it.
+ */
+export async function rescheduleMonthlySummary({ monthlySummary = true, currency = 'EUR' } = {}) {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(SUMMARY_ID).catch(() => {});
+  if (!monthlySummary) return;
+  const at = nextSummaryAt(new Date());
+  const { month, prev } = summaryMonths(toKey(at));
+  const [cur, before] = await Promise.all([rangeTotals(month, monthEnd(month)), rangeTotals(prev, monthEnd(prev))]);
+  const { title, body } = summaryText({
+    month,
+    total: cur.total,
+    prevTotal: before.total,
+    spaces: topSpaces(cur.categories, cur.rolled, 3),
+    currency,
+  });
+  await Notifications.scheduleNotificationAsync({
+    identifier: SUMMARY_ID,
+    content: { title, body, data: { summary: true } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at.getTime(), channelId: REMINDER_CHANNEL },
+  });
 }
 
 /**

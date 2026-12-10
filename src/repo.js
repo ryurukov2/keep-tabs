@@ -193,6 +193,15 @@ export async function totals(today = todayKey()) {
   return out;
 }
 
+/** One range's totals: { categories, rolled: Map id -> cents (rolled up), total }. */
+export async function rangeTotals(from, to) {
+  const categories = await listCategories();
+  const own = await ownTotals(from, to);
+  let total = 0;
+  for (const v of own.values()) total += v;
+  return { categories, rolled: rollUp(categories, own), total };
+}
+
 /** Open notes per category, rolled up the tree (a category counts everything inside it). */
 export async function noteCounts() {
   const db = await getDb();

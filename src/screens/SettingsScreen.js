@@ -97,6 +97,19 @@ export function SettingsScreen() {
       <Row left="🏪" title="Merchant rules" subtitle="Which shop goes where" right="›" onPress={() => nav.push({ name: 'rules' })} />
       <Row left="🔁" title="Recurring expenses" subtitle="Rent, subscriptions, insurance" right="›" onPress={() => nav.push({ name: 'recurring' })} />
 
+      <Section title="Monthly summary" />
+      <Pills
+        value={settings.monthlySummary !== false}
+        onChange={(monthlySummary) => updateSettings({ monthlySummary })}
+        options={[
+          { value: true, label: 'On' },
+          { value: false, label: 'Off' },
+        ]}
+      />
+      <Text style={[styles.muted, { marginTop: 6 }]}>
+        A notification on the 1st at 9:00 with last month's total, top 3 spaces and the change from the month before.
+      </Text>
+
       <Section title="Revolut capture" />
       <Card style={{ gap: 10 }}>
         <Row
