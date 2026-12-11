@@ -45,11 +45,21 @@ async function addDueRecurring() {
   }
 }
 
+// summary refreshes run one at a time, in order, so an older one can't finish last
+let summaryQueue = Promise.resolve();
+let summaryTimer = null;
+
 /** Re-plans the monthly summary notification from the current settings and data. */
 export function refreshMonthlySummary() {
-  return loadSettings()
-    .then(rescheduleMonthlySummary)
-    .catch(() => {});
+  clearTimeout(summaryTimer);
+  summaryQueue = summaryQueue.then(() => rescheduleMonthlySummary(loadSettings)).catch(() => {});
+  return summaryQueue;
+}
+
+/** Same, but waits for a quiet moment so a burst of changes runs it once. */
+function refreshMonthlySummarySoon() {
+  clearTimeout(summaryTimer);
+  summaryTimer = setTimeout(refreshMonthlySummary, 2000);
 }
 
 const DataContext = createContext(null);
@@ -71,7 +81,7 @@ export function DataProvider({ children }) {
 
   const changed = useCallback(({ notes } = {}) => {
     setRev((r) => r + 1);
-    refreshMonthlySummary();
+    refreshMonthlySummarySoon();
     if (notes) {
       rescheduleNoteReminders().catch(() => {});
       cleanupPhotos().catch(() => {});

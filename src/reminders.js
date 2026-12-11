@@ -91,10 +91,10 @@ const SUMMARY_ID = 'monthly-summary';
  * are now. Re-planned on app open and after changes, so the text stays current; expenses
  * added after the app was last used aren't in it.
  */
-export async function rescheduleMonthlySummary({ monthlySummary = true, currency = 'EUR' } = {}) {
+export async function rescheduleMonthlySummary(getSettings) {
   if (Platform.OS === 'web') return;
   await Notifications.cancelScheduledNotificationAsync(SUMMARY_ID).catch(() => {});
-  if (!monthlySummary) return;
+  if ((await getSettings()).monthlySummary === false) return;
   const at = nextSummaryAt(new Date());
   const { month, prev } = summaryMonths(toKey(at));
   const [cur, before] = await Promise.all([rangeTotals(month, monthEnd(month)), rangeTotals(prev, monthEnd(prev))]);
@@ -103,8 +103,10 @@ export async function rescheduleMonthlySummary({ monthlySummary = true, currency
     total: cur.total,
     prevTotal: before.total,
     spaces: topSpaces(cur.categories, cur.rolled, 3),
-    currency,
+    currency: (await getSettings()).currency,
   });
+  // read again right before scheduling, so switching it off meanwhile always wins
+  if ((await getSettings()).monthlySummary === false) return;
   await Notifications.scheduleNotificationAsync({
     identifier: SUMMARY_ID,
     content: { title, body, data: { summary: true } },
