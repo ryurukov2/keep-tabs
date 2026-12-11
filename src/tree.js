@@ -3,7 +3,6 @@
  * A category row is { id, parent_id, name, emoji, color, sort }.
  */
 
-/** Map of parent id (null for top level) -> sorted children. */
 /** Ids of archived categories and everything inside them (hidden from Home and pickers). */
 export function archivedIds(categories) {
   const out = new Set();
@@ -15,6 +14,7 @@ export function archivedIds(categories) {
   return out;
 }
 
+/** Map of parent id (null for top level) -> sorted children. */
 export function childrenMap(categories) {
   const map = new Map();
   for (const c of categories) {

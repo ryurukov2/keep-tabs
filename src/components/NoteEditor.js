@@ -125,7 +125,7 @@ export function NoteEditor({ visible, note, defaultType = 'dated', defaultCatego
             <Pills value={n.repeat_months} onChange={(repeat_months) => set({ repeat_months })} options={REPEATS} />
             <Text style={styles.label}>Remind me</Text>
             <View style={styles.pills}>
-              {remindOptions(n.remind_days).map((d) => {
+              {remindOptions(n.remind_days, note?.remind_days ?? blank('dated').remind_days).map((d) => {
                 const on = parseRemindDays(n.remind_days).includes(d);
                 return (
                   <Pressable

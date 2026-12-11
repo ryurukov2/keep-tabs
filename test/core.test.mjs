@@ -136,6 +136,7 @@ test('reminder lead times', async () => {
   assert.equal(toggleRemindDay('14,2', 2), '14');
   assert.equal(toggleRemindDay('', 0), '0');
   assert.deepEqual(remindOptions('14,2'), [0, 1, 2, 3, 7, 14, 30]);
+  assert.deepEqual(remindOptions(toggleRemindDay('14,2', 2), '14,2'), [0, 1, 2, 3, 7, 14, 30]);
   assert.equal(remindLabel(0), 'On the day');
   assert.equal(remindLabel(1), '1 day before');
   const note = { type: 'dated', done: 0, due_date: '2027-01-31', remind_days: toggleRemindDay('30', 0) };

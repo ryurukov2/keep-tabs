@@ -37,9 +37,12 @@ export function toggleRemindDay(text, days) {
   return parseRemindDays(next.join(',')).join(',');
 }
 
-/** Chips to show: the presets plus any custom value a note already has (e.g. the old default 2). */
-export function remindOptions(text) {
-  return [...new Set([...REMIND_PRESETS, ...parseRemindDays(text)])].sort((a, b) => a - b);
+/**
+ * Chips to show: the presets plus any custom value the note has now or had when the editor
+ * opened (`original`), so an unticked legacy value like 2 stays visible to tick again.
+ */
+export function remindOptions(text, original = '') {
+  return [...new Set([...REMIND_PRESETS, ...parseRemindDays(original), ...parseRemindDays(text)])].sort((a, b) => a - b);
 }
 
 /**

@@ -23,7 +23,7 @@ export async function handleNotificationResponse(raw) {
   inFlight.add(r.key);
   const act = parseAction(r.action, Notifications.DEFAULT_ACTION_IDENTIFIER);
   const inboxId = r.data.inboxId;
-  console.warn('[keep-tabs] notification action', r.action, 'inbox', inboxId);
+  if (__DEV__) console.warn('[keep-tabs] notification action', r.action, 'inbox', inboxId);
   try {
     let result;
     if (inboxId == null) {

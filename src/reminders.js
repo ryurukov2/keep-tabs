@@ -5,6 +5,7 @@ import { fmtDay, monthEnd, toKey, todayKey } from './dates.js';
 import { reminderDates } from './notes.js';
 import { archivedIds, pathLabel } from './tree.js';
 import { listCategories, listNotes, rangeTotals } from './repo';
+import { ACTION_FILE, ACTION_LATER } from './notificationPayload.js';
 import { nextSummaryAt, summaryMonths, summaryText, topSpaces } from './summary.js';
 
 /*
@@ -20,8 +21,6 @@ const CAPTURE_CHANNEL = 'payments-v2'; // v2: HIGH importance (a channel's impor
 const REMIND_HOUR = 9;
 const MAX_REMINDERS = 60; // Android limits pending alarms per app; plenty for notes
 
-export const ACTION_FILE = 'file:'; // + category id
-export const ACTION_LATER = 'later';
 
 export async function setupNotifications() {
   if (Platform.OS === 'web') return;

@@ -23,11 +23,14 @@ export function normalizeResponse(raw) {
   return { action, identifier, key: `${identifier}|${action}`, data: data && typeof data === 'object' ? data : {} };
 }
 
+export const ACTION_FILE = 'file:'; // + category id
+export const ACTION_LATER = 'later';
+
 /** "file:12" -> { type: 'file', categoryId: 12 }; "later" -> { type: 'later' }. */
 export function parseAction(action, defaultAction = 'expo.modules.notifications.actions.DEFAULT') {
   if (action === defaultAction) return { type: 'open' };
-  const m = /^file:(\d+)$/.exec(action ?? '');
+  const m = new RegExp(`^${ACTION_FILE}(\\d+)$`).exec(action ?? '');
   if (m) return { type: 'file', categoryId: Number(m[1]) };
-  if (action === 'later') return { type: 'later' };
+  if (action === ACTION_LATER) return { type: 'later' };
   return { type: 'unknown' };
 }
