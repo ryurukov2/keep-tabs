@@ -20,7 +20,7 @@ export function normalizeResponse(raw) {
     }
   }
   const identifier = n.request?.identifier ?? n.identifier ?? null;
-  return { action, identifier, key: `${identifier}|${n.date ?? ''}|${action}`, data: data && typeof data === 'object' ? data : {} };
+  return { action, identifier, key: `${identifier}|${action}`, data: data && typeof data === 'object' ? data : {} };
 }
 
 /** "file:12" -> { type: 'file', categoryId: 12 }; "later" -> { type: 'later' }. */

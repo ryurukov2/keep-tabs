@@ -471,22 +471,34 @@ export async function addInboxItem({ rawText, amountCents, currency, merchant, p
   return r.lastInsertRowId;
 }
 
-/** Files an inbox payment as an expense in a category, optionally remembering the merchant. */
+/**
+ * Files an inbox payment as an expense in a category, optionally remembering the merchant.
+ * Atomic: the payment is claimed (pending -> done) and the expense added in one transaction,
+ * so a button press arriving twice (background task and open app) files it only once.
+ */
 export async function fileInboxItem(id, categoryId, { remember = true, mode = 'auto' } = {}) {
   const db = await getDb();
-  const item = await getInboxItem(id);
-  if (!item || item.status !== 'pending') return null;
-  const d = new Date(item.posted_at);
-  const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const expenseId = await addExpense({
-    categoryId,
-    amountCents: item.amount_cents,
-    currency: item.currency,
-    date,
-    merchant: item.merchant,
-    source: 'revolut',
+  let item = null;
+  let expenseId = null;
+  await db.withTransactionAsync(async () => {
+    const claimed = await db.runAsync("UPDATE inbox SET status = 'done' WHERE id = ? AND status = 'pending'", id);
+    if (!claimed.changes) return;
+    item = await db.getFirstAsync('SELECT * FROM inbox WHERE id = ?', id);
+    const d = new Date(item.posted_at);
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const r = await db.runAsync(
+      "INSERT INTO expenses (category_id, amount_cents, currency, date, note, merchant, source, created_at) VALUES (?, ?, ?, ?, '', ?, 'revolut', ?)",
+      categoryId ?? null,
+      item.amount_cents,
+      item.currency,
+      date,
+      item.merchant.trim(),
+      now(),
+    );
+    expenseId = r.lastInsertRowId;
+    await db.runAsync('UPDATE inbox SET expense_id = ? WHERE id = ?', expenseId, id);
   });
-  await db.runAsync("UPDATE inbox SET status = 'done', expense_id = ? WHERE id = ?", expenseId, id);
+  if (!item) return null;
   if (remember) await setMerchantRule(item.merchant, categoryId, mode);
   return expenseId;
 }
