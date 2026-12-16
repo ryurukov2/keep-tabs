@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
 import { todayKey } from './dates.js';
-import { pathLabel } from './tree.js';
+import { buildExpensesCsv } from './csv.js';
 import { parseBackup } from './backup.js';
 import { allForExport } from './repo';
 
@@ -11,25 +11,6 @@ import { allForExport } from './repo';
  * Files are written to the cache folder and handed to the Android share sheet.
  * A backup can be picked again to restore it.
  */
-
-const csvCell = (v) => {
-  const s = v == null ? '' : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
-export function buildExpensesCsv({ categories, expenses }) {
-  const header = ['date', 'amount', 'currency', 'category', 'merchant', 'note', 'source'];
-  const rows = expenses.map((e) => [
-    e.date,
-    (e.amount_cents / 100).toFixed(2),
-    e.currency,
-    e.category_id ? pathLabel(categories, e.category_id) : '',
-    e.merchant,
-    e.note,
-    e.source,
-  ]);
-  return [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
-}
 
 async function share(name, content, mimeType) {
   const file = new File(Paths.cache, name);
