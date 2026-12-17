@@ -16,6 +16,10 @@ test('csvCell keeps formulas from running', () => {
   assert.equal(csvCell('@sum'), "'@sum");
   assert.equal(csvCell('-refund'), "'-refund");
   assert.equal(csvCell(-5), '-5');
+  for (const evil of ['  =1+1', '\n=cmd', '＝SUM(A1)', '＋1', '－1', '＠x', '\t=1']) {
+    assert.ok(csvCell(evil).replace(/^"/, '').startsWith("'"), evil);
+  }
+  assert.equal(csvCell(' Lidl'), ' Lidl');
 });
 
 test('buildExpensesCsv rows', () => {

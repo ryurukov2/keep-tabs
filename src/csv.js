@@ -7,7 +7,8 @@ import { pathLabel } from './tree.js';
 export const csvCell = (v) => {
   let s = v == null ? '' : String(v);
   // merchant and note text comes from bank notifications: keep spreadsheets from running it as a formula
-  if (/^[=+\-@\t\r]/.test(s) && typeof v !== 'number') s = `'${s}`;
+  // (also behind leading spaces, and the full-width ＝＋－＠ that spreadsheets treat the same)
+  if (/^\s*[=+\-@＝＋－＠]|^[\t\r]/.test(s) && typeof v !== 'number') s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
